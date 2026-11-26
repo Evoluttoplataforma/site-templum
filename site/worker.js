@@ -1637,7 +1637,13 @@ function normaTagsFromProduto(produto) {
 }
 
 function withNormaTags(tags, pagina) {
-  return [...new Set([...(tags || []).filter(Boolean), ...normaTagsFromPagina(pagina)])];
+  return [
+    ...new Set(
+      [...(tags || []).filter(Boolean), ...normaTagsFromPagina(pagina)]
+        .map(canonicalOrbitNormaTag)
+        .filter(Boolean),
+    ),
+  ];
 }
 
 /** Etiquetas de norma para o card WhatsApp (página + produto do ref/CRM). */
@@ -1702,8 +1708,8 @@ function orbitTag32(value) {
 
 function iscaOrbitTags(lead) {
   const tags = ["isca"];
-  if (lead.norma) tags.push(orbitTag32(lead.norma));
-  for (const t of normaTagsFromPagina(lead.pagina)) tags.push(t);
+  if (lead.norma) tags.push(canonicalOrbitNormaTag(orbitTag32(lead.norma)));
+  for (const t of normaTagsFromPagina(lead.pagina)) tags.push(canonicalOrbitNormaTag(t));
   if (lead.isca) tags.push(orbitTag32(lead.isca));
   if (lead.evento === "isca-resultado") tags.push("diagnostico");
   return comTagNaoVerificado([...new Set(tags.filter(Boolean))], lead);
@@ -3355,10 +3361,9 @@ async function saveToOrbit(lead, env, dest) {
   if (notasFinais) body.notes = notasFinais;
   if (Object.keys(custom_fields).length) body.custom_fields = custom_fields;
 
-  // Etiqueta canônica do INBOUND é ISO9001 (junto). "ISO 9001" abria uma etiqueta nova.
+  // Etiqueta canônica: ISO9001 / ISO27001 (sem espaço). withNormaTags já normaliza.
   let orbitTags = comTagNaoVerificado(
-    withNormaTags(ORBIT_EVENTO_TAGS[lead.evento] || [], lead.pagina)
-      .map((tag) => (tag === "ISO 9001" ? "ISO9001" : tag)),
+    withNormaTags(ORBIT_EVENTO_TAGS[lead.evento] || [], lead.pagina),
     lead,
   );
   const siteSdrTag = siteSdrBwTag(lead);
@@ -3769,12 +3774,7 @@ function isFaturamentoMql(lead) {
 
 function faturamentoMqlTags(lead) {
   const cfg = faturamentoSplitCfg(lead);
-  return comTagNaoVerificado(
-    withNormaTags([cfg && cfg.tag], lead.pagina).map((tag) =>
-      tag === "ISO 9001" ? "ISO9001" : tag,
-    ),
-    lead,
-  );
+  return comTagNaoVerificado(withNormaTags([cfg && cfg.tag], lead.pagina), lead);
 }
 
 function faturamentoMqlNote(lead) {
@@ -4293,7 +4293,7 @@ async function saveToMqlInscricao(lead, env) {
 }
 
 function diagContatoTags(extra, pagina) {
-  return withNormaTags([extra], pagina).map((tag) => (tag === "ISO 9001" ? "ISO9001" : tag));
+  return withNormaTags([extra], pagina);
 }
 
 function sleepMs(ms) {
