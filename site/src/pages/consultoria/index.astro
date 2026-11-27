@@ -1,4 +1,7 @@
 ---
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import Base from "../../layouts/Base.astro";
 import PageHero from "../../components/PageHero.astro";
 import { normas } from "../../data/normas.js";
@@ -6,16 +9,17 @@ import { baseConsultoria } from "../../data/consultoria/_base.js";
 
 const { stats, porques } = baseConsultoria;
 
-// srcset das fotos de norma (ver scripts/imagens-responsivas.mjs). Caminho montado em
-// runtime a partir do slug, então <Image> do astro:assets não se aplica — o srcset é
-// string. `sizes` sai do slot real do card: 368 CSS px no celular, clamp(260,23vw,320)
-// no desktop.
+// srcset das fotos de norma (ver scripts/imagens-responsivas.mjs). Sem arquivo no disco,
+// não emite <img> (evita 404 no Site Audit; fica o ícone de fallback).
+const SITE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const fotoSrcset = (slug) =>
   `/assets/img/consultoria/${slug}-400.webp 400w, /assets/img/consultoria/${slug}-740.webp 740w, /assets/img/consultoria/${slug}.webp 1169w`;
+const temFoto = (slug) =>
+  fs.existsSync(path.join(SITE_ROOT, "public", "assets", "img", "consultoria", `${slug}-740.webp`));
 ---
 
 <Base
-  title="Consultoria de Certificação ISO — Todas as normas | Templum"
+  title="Consultoria de Certificação ISO | Todas as normas | Templum"
   description="Consultoria para ISO 9001, 14001, 27001, 42001, 45001, 37001, PBQP-H, SASSMAQ, FSSC 22000, HACCP, ESG, SGI e LGPD. Método próprio, 100% online e garantia de 200% em contrato."
 >
   <!-- HERO -->
@@ -62,7 +66,9 @@ const fotoSrcset = (slug) =>
           <a class="cn-card" href={n.href} style={`--c:${n.color}`}>
             <div class="cn-media">
               <span class="cn-ico"><iconify-icon icon={n.icon}></iconify-icon></span>
-              <img src={`/assets/img/consultoria/${n.slug}-740.webp`} srcset={fotoSrcset(n.slug)} sizes="(max-width: 700px) 368px, 320px" alt={`Consultoria ${n.nome}`} width="1169" height="1600" loading="lazy" decoding="async" onerror="this.style.display='none'" />
+              {temFoto(n.slug) && (
+                <img src={`/assets/img/consultoria/${n.slug}-740.webp`} srcset={fotoSrcset(n.slug)} sizes="(max-width: 700px) 368px, 320px" alt={`Consultoria ${n.nome}`} width="1169" height="1600" loading="lazy" decoding="async" />
+              )}
               <span class="cn-grad"></span>
             </div>
             <div class="cn-body">

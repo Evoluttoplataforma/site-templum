@@ -87,17 +87,8 @@ const faqs = [
     a: "Sim. A plataforma é da própria Templum, com controle de acesso por usuário e por organização, e o tratamento de dados segue a LGPD. Cada organização é isolada: o que você cria não é visível para nenhum outro cliente." },
 ];
 
-// --- Schema.org: sem preço. O valor não é publicado nesta URL.
-const schemaSoftware = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "Templum OS",
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "Web",
-  description:
-    "Plataforma de gestão com agentes de inteligência artificial coordenados pela Olívia. Reúne CRM, tarefas e projetos, financeiro, marketing, RH, treinamento, documentos, indicadores, processos e riscos em uma assinatura só.",
-  provider: { "@type": "Organization", name: "Templum Consultoria", url: "https://templum.com.br" },
-};
+// Schema: só FAQ. SoftwareApplication exigiria Offer/preço; a página não publica valor
+// (só "Testar gratuitamente"), então não inventamos R$ 0 no JSON-LD.
 const schemaFaq = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -108,7 +99,7 @@ const schemaFaq = {
 <Base
   title="Templum OS: o que cada plano cobre | Templum"
   description="Toda a gestão da empresa em uma assinatura: CRM, projetos, financeiro, RH, treinamento, documentos e indicadores com agentes de IA inclusos. Três planos, pela faixa de usuários e pela prioridade no suporte. Teste sem falar com vendedor."
-  schemas={[schemaSoftware, schemaFaq]}
+  schemas={[schemaFaq]}
   noBanner={true}
 >
 

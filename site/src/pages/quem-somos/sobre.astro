@@ -109,7 +109,7 @@ const destaques = [
       </div>
       <div class="qs-norm-grid">
         {destaques.map((d) => (
-          <a class="qs-norm" href={`/consultoria/${d.slug}`} style={`--c:${d.n.color}`}>
+          <a class="qs-norm" href={`/consultoria/${d.slug}/`} style={`--c:${d.n.color}`}>
             <span class="qs-norm-ico"><iconify-icon icon={d.n.icon}></iconify-icon></span>
             <div class="qs-norm-body">
               <h3>{d.n.nome}</h3>
