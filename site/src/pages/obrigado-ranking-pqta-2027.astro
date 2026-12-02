@@ -1,0 +1,230 @@
+---
+import CampanhaIsolada from "../layouts/CampanhaIsolada.astro";
+
+const WPP =
+  "https://wa.me/551926603087?text=Quero%20confirmar%20minha%20inscri%C3%A7%C3%A3o%20no%20encontro%20Ranking%20PQTA%202027%20da%20Templum%20Consultoria";
+---
+
+<CampanhaIsolada
+  title="Falta um passo para garantir sua vaga | Ranking PQTA 2027 Templum"
+  description="Confirme sua inscrição pelo WhatsApp. É por lá que você recebe o link do Zoom. Quarta, 9 de dezembro, às 10h."
+>
+  <div class="lp-nova">
+    <header class="header">
+      <div class="header-inner">
+        <a href="/consultoria/pqta/evento-09-12/" aria-label="Voltar para a página do encontro Ranking PQTA">
+          <img class="logo-templum" src="/assets/logo/templum.png" alt="Templum" width="389" height="129" />
+        </a>
+      </div>
+    </header>
+
+    <main class="ob-main">
+      <article class="ob-card">
+        <div class="ob-check" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+        </div>
+        <p class="kicker">Ranking PQTA 2027 · Encontro online</p>
+        <h1 id="ob-title">Falta um passo para garantir sua vaga.</h1>
+        <p class="lede">Confirme sua inscrição pelo WhatsApp. É por lá que você recebe o link do Zoom.</p>
+        <div class="ob-progress" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="Inscrição 80% concluída">
+          <div class="ob-progress__track"><div class="ob-progress__fill"></div></div>
+          <p class="ob-progress__label">80%</p>
+        </div>
+        <ul class="ob-facts">
+          <li><strong>Quarta, 9 de dezembro, às 10h (horário de Brasília).</strong></li>
+          <li>Encontro gratuito pelo Zoom, com Victor Minatel.</li>
+          <li>O link também chega por e-mail.</li>
+        </ul>
+        <div class="ob-cta">
+          <a
+            id="ob-wpp"
+            class="btn-wpp"
+            data-wpp-fixo="1"
+            data-trk-cta="confirmacao_whatsapp"
+            href={WPP}
+            target="_blank"
+            rel="noopener"
+          >Confirmar minha inscrição pelo WhatsApp</a>
+        </div>
+        <p class="ob-hint">As instruções também chegam por e-mail.</p>
+        <p><a class="ob-back" href="/consultoria/pqta/evento-09-12/">Voltar para a página</a></p>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <img class="logo-templum" src="/assets/logo/templum.png" alt="Templum" width="389" height="129" />
+        <p>© 2026 Templum Consultoria Digital LTDA. · CNPJ 00.198.308/0001-93</p>
+      </div>
+    </footer>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var raw = null;
+      try { raw = sessionStorage.getItem("tpl_lead_pending"); } catch (_) {}
+      var d = {};
+      if (raw) {
+        try { sessionStorage.removeItem("tpl_lead_pending"); } catch (_) {}
+        try { d = JSON.parse(raw) || {}; } catch (_) {}
+        var primeiro = String(d.name || "").trim().split(/\s+/)[0].replace(/[.,;:]+$/g, "");
+        if (primeiro) {
+          var h = document.getElementById("ob-title");
+          if (h) h.textContent = "Falta um passo, " + primeiro + ".";
+        }
+      }
+      var btn = document.getElementById("ob-wpp");
+      if (btn) {
+        btn.addEventListener("click", function () {
+          try {
+            if (typeof window.gtag === "function") {
+              window.gtag("event", "confirmacao_whatsapp", {
+                event_category: "engagement",
+                event_label: "pqta_live_0912_whatsapp"
+              });
+            }
+          } catch (_) {}
+          try {
+            if (window.trk && typeof window.trk.track === "function") {
+              window.trk.track("CTAClick", { cta: "confirmacao_whatsapp", href: btn.href });
+            }
+          } catch (_) {}
+        });
+      }
+      if (!raw) return;
+      var done = false;
+      function fire() {
+        if (done) return; done = true;
+        try { if (window.trk && typeof window.trk.lead === "function") window.trk.lead({ email: d.email, phone: d.phone, name: d.name }); } catch (_) {}
+      }
+      var n = 0, t = setInterval(function () {
+        n++;
+        var ready = window.trk && typeof window.trk.lead === "function";
+        if (ready || n > 60) { clearInterval(t); fire(); }
+      }, 250);
+    })();
+  </script>
+
+<style is:global>
+  .lp-nova {
+    --ink: #fff4dd;
+    --muted: rgba(255, 244, 221, 0.72);
+    --line: rgba(255, 244, 221, 0.14);
+    --orange: #ff5925;
+    --orange-ink: #b23c0c;
+    --navy: #222831;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: Barlow, "Segoe UI", sans-serif;
+    background: var(--navy);
+    line-height: 1.5;
+  }
+  .lp-nova *,
+  .lp-nova *::before,
+  .lp-nova *::after { box-sizing: border-box; }
+  .lp-nova img { max-width: 100%; height: auto; display: block; }
+  .lp-nova a { color: inherit; text-decoration: none; }
+  .lp-nova h1 { margin: 0; letter-spacing: -0.03em; line-height: 1.08; }
+  .lp-nova p { margin: 0; }
+  .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(34, 40, 49, 0.94);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    width: min(1120px, calc(100% - 40px));
+    margin: 0 auto;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+  }
+  .logo-templum { width: 132px; height: auto; filter: brightness(0) invert(1); }
+  .kicker {
+    display: inline-flex;
+    margin-bottom: 14px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #fff4dd;
+    color: var(--orange-ink);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .ob-main { padding: 48px 0 72px; background: var(--navy); min-height: 70vh; }
+  .ob-card {
+    width: min(680px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 32px 24px;
+    background: #fff;
+    color: #18191b;
+    border-radius: 28px;
+    text-align: center;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+  }
+  .ob-check {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: var(--orange);
+    color: #fff;
+    display: grid;
+    place-items: center;
+  }
+  .ob-check svg { width: 28px; height: 28px; }
+  .ob-card h1 { font-size: clamp(34px, 5vw, 48px); }
+  .ob-card .lede { margin: 14px auto 0; color: #3f424b; }
+  .ob-progress { width: min(420px, 100%); margin: 22px auto 0; }
+  .ob-progress__track { height: 10px; border-radius: 999px; background: #efe8dc; overflow: hidden; }
+  .ob-progress__fill {
+    height: 100%;
+    width: 80%;
+    border-radius: inherit;
+    background: #ff5925;
+    transform-origin: left center;
+    animation: ob-load 1.1s ease-out both;
+  }
+  .ob-progress__label { margin-top: 8px; font-size: 14px; font-weight: 700; color: #18191b; }
+  @keyframes ob-load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .ob-progress__fill { animation: none; }
+  }
+  .ob-facts { margin: 22px auto 0; padding: 0; list-style: none; color: #18191b; max-width: 34em; }
+  .ob-facts li { font-size: 17px; line-height: 1.4; }
+  .ob-facts li + li { margin-top: 8px; }
+  .ob-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    margin-top: 26px;
+  }
+  .btn-wpp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, 460px);
+    min-height: 72px;
+    padding: 20px 28px;
+    border-radius: 999px;
+    line-height: 1.2;
+    text-align: center;
+    background: #25d366;
+    color: #063d32;
+    font-size: 20px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 12px 28px rgba(37, 211, 102, 0.38);
+  }
+  .btn-wpp:hover { background: #1ebe5a; }
+  .ob-hint { margin-top: 14px; color: #3f424b; font-size: 15px; }
+  .ob-back { display: inline-block; margin-top: 14px; color: var(--orange-ink); font-weight: 700; }
+  .footer { padding: 28px 0 36px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .footer-inner { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+  .footer .logo-templum { width: 110px; }
+</style>
+</CampanhaIsolada>
