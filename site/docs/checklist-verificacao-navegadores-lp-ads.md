@@ -9,9 +9,9 @@ Marque cada célula: OK / FALHA / N/A. Uma FALHA bloqueia cutover.
 |---|-----|--------|
 | 1 | https://templum.com.br/ab-sn/iso-27001/ | Ads (Astro) |
 | 2 | https://templum.com.br/ab-sn/pbqp-h/ | Ads (Astro) |
-| 3 | https://templum.com.br/ab-sn/iso-45001/ | Ads (Framer até cutover) |
+| 3 | https://templum.com.br/ab-sn/iso-45001/ | Ads (Astro) |
 | 4 | https://templum.com.br/ab/iso-9001-novembro-certificacao/ | Ads (Framer até cutover) |
-| 5 | https://templum.com.br/ab-sn/iso-45001-astro/ | Preview (só se ainda existir) |
+| 5 | https://templum.com.br/ab-sn/iso-45001-astro/ | Redirect → Ads |
 | 6 | https://templum.com.br/ab/iso-9001-novembro-certificacao-astro/ | Preview (só se ainda existir) |
 
 Testar **1 e 2** sempre. Testar **3 e 4** antes de qualquer cutover. Previews **5 e 6** só na validação Astro.

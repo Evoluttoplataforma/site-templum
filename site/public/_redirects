@@ -10,6 +10,8 @@
 # Preview Astro AB → URL de Ads (cutover).
 /ab-sn/iso-27001-astro  /ab-sn/iso-27001/  301
 /ab-sn/iso-27001-astro/  /ab-sn/iso-27001/  301
+/ab-sn/iso-45001-astro  /ab-sn/iso-45001/  301
+/ab-sn/iso-45001-astro/  /ab-sn/iso-45001/  301
 /ab-sn/pbqp-h-astro  /ab-sn/pbqp-h/  301
 /ab-sn/pbqp-h-astro/  /ab-sn/pbqp-h/  301
 # LP do Mês da Qualidade aponta para as gravações.

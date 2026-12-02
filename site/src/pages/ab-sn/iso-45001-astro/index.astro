@@ -1,38 +1,19 @@
 ---
 /**
- * Preview Astro da LP Framer /ab-sn/iso-45001/ (noindex).
- * Framer continua na URL de Ads até o cutover.
+ * Preview antigo → URL de Ads (cutover Astro).
+ * Redirect HTTP também em public/_redirects.
  */
-import LpBase from "../../../layouts/LpBase.astro";
-import AbSnPage from "../../../components/ab-sn/AbSnPage.astro";
-import d from "../../../data/ab-sn/iso-45001.js";
-
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: d.faq.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-};
-
-const heroLcp = `${d.heroImage}?scale-down-to=768`;
 ---
-
-<LpBase
-  title={`${d.title} | Templum`}
-  description={d.description}
-  hideChrome={true}
-  noindex={true}
-  abSnPerf={true}
-  adsContaAntiga={true}
-  lcpImage={heroLcp}
-  formAnchor="#form"
-  schemas={[faqSchema]}
->
-  <link slot="head" rel="preload" as="font" type="font/woff2" href="/fonts/barlow-500-latin.woff2" crossorigin />
-  <link slot="head" rel="preload" as="font" type="font/woff2" href="/fonts/barlow-700-latin.woff2" crossorigin />
-  <link slot="head" rel="preconnect" href="https://framerusercontent.com" crossorigin />
-  <AbSnPage d={d} />
-</LpBase>
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content="0;url=/ab-sn/iso-45001/" />
+    <link rel="canonical" href="https://templum.com.br/ab-sn/iso-45001/" />
+    <title>Redirecionando…</title>
+    <script is:inline>location.replace("/ab-sn/iso-45001/");</script>
+  </head>
+  <body>
+    <p><a href="/ab-sn/iso-45001/">Continuar para a página da ISO 45001</a></p>
+  </body>
+</html>
