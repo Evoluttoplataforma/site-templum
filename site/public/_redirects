@@ -7,6 +7,11 @@
 # =========================================================
 
 # ---- 301 (templum.com.br) — URLs antigas → destino final ----
+# Preview Astro AB → URL de Ads (cutover).
+/ab-sn/iso-27001-astro  /ab-sn/iso-27001/  301
+/ab-sn/iso-27001-astro/  /ab-sn/iso-27001/  301
+/ab-sn/pbqp-h-astro  /ab-sn/pbqp-h/  301
+/ab-sn/pbqp-h-astro/  /ab-sn/pbqp-h/  301
 # LP do Mês da Qualidade aponta para as gravações.
 /mes-da-qualidade-2026  /mes-da-qualidade-2026-v2/lives/  301
 /mes-da-qualidade-2026/  /mes-da-qualidade-2026-v2/lives/  301

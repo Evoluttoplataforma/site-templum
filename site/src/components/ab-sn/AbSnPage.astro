@@ -1,0 +1,1286 @@
+---
+/**
+ * Espelho visual das LPs Framer /ab-sn/*.
+ * Mesma ordem de secoes, imagens CDN Framer, CTA abre modal.
+ */
+import LeadForm from "../LeadForm.astro";
+
+const { d } = Astro.props;
+const isPbqp = d.variant === "pbqp";
+const temMotivos = Array.isArray(d.motivos) && d.motivos.length > 0;
+const temBeneficios = Array.isArray(d.beneficios) && d.beneficios.length > 0;
+const temCase = !!(d.caseVideo && d.caseVideo.youtube);
+const temPreco = !!(d.preco && (d.preco.titleHtml || d.preco.title));
+const coberturaAntes = !!d.coberturaAntesPorQue;
+const logos = Array.isArray(d.logos) ? d.logos : [];
+const reviews = Array.isArray(d.reviews) ? d.reviews : [];
+
+const arrow =
+  '<svg class="ab-btn__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const star =
+  '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fdd88c" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+const stars = star.repeat(5);
+/** CDN Framer: reduz bytes sem trocar asset (só *-astro via AbSnPage). */
+const framer = (url, size = 768) => {
+  if (!url || typeof url !== "string") return url;
+  if (!url.includes("framerusercontent.com")) return url;
+  if (/[?&]scale-down-to=/.test(url)) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}scale-down-to=${size}`;
+};
+const heroSrc = framer(d.heroImage, 768);
+const heroSrcLg = framer(d.heroImage, 1024);
+const finalImgCss = framer(d.finalImg, 900);
+---
+
+<div class={`ab ab--${d.variant || "iso"}`}>
+  <!-- 1. HERO -->
+  <section class="ab-hero" id="topo">
+    <div class="ab-wrap ab-hero__grid">
+      <div class="ab-hero__copy">
+        {d.badge ? <p class="ab-badge">{d.badge}</p> : null}
+        <h1 class="ab-h1">
+          {d.h1Before}<span class="ab-accent">{d.h1Accent}</span>{d.h1Mid || ""}{d.h1Accent2 ? <span class="ab-accent">{d.h1Accent2}</span> : null}{d.h1After}
+        </h1>
+        <p class="ab-hero__sub" set:html={d.heroSubHtml} />
+        <button type="button" class="ab-btn" data-abre-form data-cta-pos="hero">
+          <span>{d.cta}</span><Fragment set:html={arrow} />
+        </button>
+      </div>
+      <div class="ab-hero__media">
+        <span class="ab-hero__blob ab-hero__blob--a" aria-hidden="true"></span>
+        <span class="ab-hero__blob ab-hero__blob--b" aria-hidden="true"></span>
+        <img
+          class="ab-hero__img"
+          src={heroSrc}
+          srcset={`${heroSrc} 768w, ${heroSrcLg} 1024w`}
+          sizes="(max-width: 900px) 92vw, 591px"
+          alt={d.heroImageAlt}
+          width="591"
+          height="581"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <ul class="ab-chips" aria-label="Destaques">
+          {(d.heroBadges || []).map((b) => <li>{b}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. BRIDGE -->
+  <section class="ab-bridge">
+    <div class="ab-wrap">
+      <h2 class="ab-h2 ab-h2--center ab-bridge__t" set:html={d.bridgeHtml} />
+    </div>
+  </section>
+
+  <!-- 3. METRICS -->
+  <section class="ab-metrics" aria-label="Numeros Templum">
+    <div class="ab-wrap">
+      <div class="ab-metrics__card">
+        {(d.metrics || []).map((m) => (
+          <div class="ab-metric">
+            <div class="ab-metric__v">{m.value}</div>
+            <p class="ab-metric__l">{m.label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. REVIEWS -->
+  <section class="ab-reviews" id="depoimentos">
+    <div class="ab-wrap">
+      <p class="ab-reviews__lead" set:html={d.reviewsLeadHtml} />
+      <div class="ab-carousel" data-carousel>
+        <button type="button" class="ab-carousel__nav ab-carousel__nav--prev" data-prev aria-label="Anterior">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="ab-reviews__track" data-track tabindex="0">
+          {reviews.map((r) => (
+            <figure class="ab-review">
+              <div class="ab-review__stars" aria-label="5 estrelas" set:html={stars} />
+              <blockquote>{r.quote}</blockquote>
+              <figcaption>
+                {r.avatar ? (
+                  <img class="ab-review__avatar" src={framer(r.avatar, 112)} alt="" width="56" height="56" loading="lazy" decoding="async" />
+                ) : null}
+                <span class="ab-review__who">
+                  <strong>{r.name}</strong>
+                  <span>{r.role}</span>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <button type="button" class="ab-carousel__nav ab-carousel__nav--next" data-next aria-label="Próximo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="ab-dots" data-dots aria-label="Depoimentos">
+        {reviews.map((_, i) => (
+          <button type="button" class={i === 0 ? "is-on" : ""} data-dot={i} aria-label={`Depoimento ${i + 1}`} aria-current={i === 0 ? "true" : undefined}></button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. GARANTIA (imagem esquerda) -->
+  <section class="ab-garantia" id="garantia">
+    <div class="ab-wrap ab-garantia__grid">
+      <div class="ab-garantia__media">
+        <span class="ab-garantia__blob ab-garantia__blob--a" aria-hidden="true"></span>
+        <span class="ab-garantia__blob ab-garantia__blob--b" aria-hidden="true"></span>
+        <img src={framer(d.garantiaImg, 800)} alt="" width="560" height="460" loading="lazy" decoding="async" />
+      </div>
+      <div class="ab-garantia__copy">
+        <p class="ab-eyebrow">{d.garantiaEyebrow}</p>
+        <h2 class="ab-h2">{d.garantiaTitle}</h2>
+        <p class="ab-p">{d.garantiaBody}</p>
+        <button type="button" class="ab-btn" data-abre-form data-cta-pos="garantia">
+          <span>{d.cta}</span><Fragment set:html={arrow} />
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. CLIENTES (faixa laranja, marquee) -->
+  <section class="ab-clientes">
+    <div class="ab-wrap ab-clientes__head">
+      <h2 class="ab-h2 ab-h2--center ab-h2--inv">{d.clientesTitle}</h2>
+      <p class="ab-clientes__body">{d.clientesBody}</p>
+    </div>
+    <div class="ab-marquee" aria-label="Clientes">
+      <div class="ab-marquee__track">
+        {[...logos, ...logos].map((src, i) => (
+          <img src={framer(src, 280)} alt="" width="140" height="64" loading="lazy" decoding="async" aria-hidden={i >= logos.length ? "true" : undefined} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. SELO -->
+  <section class="ab-selo" id="selo">
+    <div class="ab-wrap ab-selo__grid">
+      <div class="ab-selo__copy">
+        <h2 class="ab-h2" set:html={d.seloTitleHtml} />
+        <p class="ab-p">{d.seloBody}</p>
+        <button type="button" class="ab-btn" data-abre-form data-cta-pos="selo">
+          <span>{d.cta}</span><Fragment set:html={arrow} />
+        </button>
+      </div>
+      <div class="ab-selo__media">
+        <img src={framer(d.seloImg, 640)} alt="Selo Templum" width="520" height="520" loading="lazy" decoding="async" />
+        <ul class="ab-selo__chips">
+          {(d.seloItems || []).map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. MOTIVOS (PBQP) -->
+  {temMotivos ? (
+    <section class="ab-motivos" id="motivos">
+      <div class="ab-wrap">
+        <h2 class="ab-h2 ab-h2--center" set:html={d.motivosTitleHtml} />
+        <div class="ab-motivos__grid">
+          {d.motivosImg ? (
+            <div class="ab-motivos__media">
+              <span class="ab-motivos__blob ab-motivos__blob--a" aria-hidden="true"></span>
+              <span class="ab-motivos__blob ab-motivos__blob--b" aria-hidden="true"></span>
+              <img src={framer(d.motivosImg, 800)} alt="" width="560" height="640" loading="lazy" decoding="async" />
+            </div>
+          ) : null}
+          <div class="ab-motivos__list">
+            {d.motivosIntro ? <p class="ab-motivos__intro">{d.motivosIntro}</p> : null}
+            {d.motivos.map((m) => (
+              <article class="ab-motivo">
+                {m.img ? <img class="ab-motivo__img" src={framer(m.img, 180)} alt="" width="90" height="90" loading="lazy" decoding="async" /> : null}
+                <div>
+                  <h3 class="ab-h3">{m.t}</h3>
+                  <p class="ab-p">{m.d}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  ) : null}
+
+  <!-- 9. BENEFICIOS (PBQP) -->
+  {temBeneficios ? (
+    <section class="ab-bens" id="beneficios">
+      <div class="ab-wrap">
+        <h2 class="ab-h2 ab-h2--center ab-h2--inv" set:html={d.beneficiosTitleHtml} />
+        <div class="ab-bens__grid">
+          {d.beneficios.map((b) => (
+            <article class="ab-ben">
+              {b.img ? <img src={framer(b.img, 440)} alt="" width="220" height="140" loading="lazy" decoding="async" /> : null}
+              <h3 class="ab-ben__t">{b.t}</h3>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  ) : null}
+
+  <!-- 10. 7 PASSOS -->
+  <section class="ab-passos" id="passos">
+    <div class="ab-wrap">
+      <h2 class="ab-h2 ab-h2--center" set:html={d.passosTitleHtml} />
+      <ol class="ab-passos__list">
+        {(d.passos || []).map((p, i) => (
+          <li class="ab-passo">
+            {p.icon ? <img class="ab-passo__icon" src={framer(p.icon, 112)} alt="" width="56" height="56" loading="lazy" decoding="async" /> : null}
+            <p class="ab-passo__n">PASSO {i + 1}</p>
+            <p class="ab-passo__body"><strong>{p.t}:</strong> {p.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 11. CASE (PBQP) -->
+  {temCase ? (
+    <section class="ab-case" id="caso">
+      <div class="ab-wrap">
+        <div class="ab-case__card">
+          <h2 class="ab-h2 ab-h2--center" set:html={d.caseVideo.titleHtml} />
+          <div class="ab-case__grid">
+            <div class="ab-case__video">
+              <iframe
+                src={d.caseVideo.youtube}
+                title={d.caseVideo.eyebrow || "Case de sucesso"}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <div class="ab-case__copy">
+              <blockquote class="ab-case__q">{d.caseVideo.quote}</blockquote>
+              <p class="ab-case__who"><strong>{d.caseVideo.name}</strong><br />{d.caseVideo.role}</p>
+              <button type="button" class="ab-btn ab-btn--green" data-abre-form data-cta-pos="case">
+                <span>{d.cta}</span><Fragment set:html={arrow} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  ) : null}
+
+  <!-- 12 e 13. COBERTURA e PORQUE (ordem via CSS) -->
+  <div class="ab-pair">
+    <section class="ab-porque" id="por-que" style={`order:${coberturaAntes ? 2 : 1}`}>
+      <div class="ab-wrap">
+        <div class="ab-porque__box">
+          <h2 class="ab-h2 ab-h2--center" set:html={d.porQueTitleHtml} />
+          <p class="ab-porque__sub">{d.porQueSub}</p>
+          <ul class="ab-checks">
+            {(d.porQue || []).map((t) => <li>{t}</li>)}
+          </ul>
+          <button type="button" class="ab-btn" data-abre-form data-cta-pos="porque">
+            <span>{d.cta}</span><Fragment set:html={arrow} />
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ab-cobertura" style={`order:${coberturaAntes ? 1 : 2}`}>
+      <div class="ab-wrap ab-cobertura__grid">
+        <div class="ab-cobertura__copy">
+          <h2 class="ab-h2">{d.coberturaTitle}</h2>
+          <h2 class="ab-h2 ab-cobertura__accent" set:html={d.coberturaAccentHtml} />
+          <p class="ab-p">{d.coberturaBody}</p>
+          <button type="button" class="ab-btn" data-abre-form data-cta-pos="cobertura">
+            <span>{d.cta}</span><Fragment set:html={arrow} />
+          </button>
+        </div>
+        <div class="ab-cobertura__media">
+          <img src={framer(d.coberturaImg, 800)} alt="Mapa de atendimento da Templum" width="560" height="420" loading="lazy" decoding="async" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 14. ETAPAS -->
+  <section class="ab-etapas" id="etapas" aria-label={d.etapasTitle}>
+    <div class="ab-etapas__col">
+      <h2 class="ab-h2 ab-h2--center" set:html={d.etapasTitleHtml || d.etapasTitle} />
+      <p class="ab-etapas__lead">{d.etapasLead}</p>
+      <ol class="ab-etapas__list">
+        {(d.etapas || []).map((e, i) => (
+          <li>
+            <span class="ab-etapas__n">ETAPA {i + 1}</span>
+            <p>{e}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="ab-center">
+        <button type="button" class="ab-btn" data-abre-form data-cta-pos="etapas">
+          <span>{d.etapasCta}</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. PRECO (PBQP) -->
+  {temPreco ? (
+    <section class="ab-preco" id="investimento">
+      <div class="ab-wrap">
+        <h2 class="ab-h2 ab-h2--center" set:html={d.preco.titleHtml || d.preco.title} />
+        <p class="ab-preco__body">{d.preco.body}</p>
+      </div>
+    </section>
+  ) : null}
+
+  <!-- 16. FAQ -->
+  <section class="ab-faq" id="faq">
+    <div class="ab-wrap">
+      <div class="ab-faq__box">
+        <div class="ab-faq__head">
+          {d.faqEyebrow ? <p class="ab-faq__eyebrow">{d.faqEyebrow}</p> : null}
+          <h2 class="ab-h2 ab-h2--inv">{d.faqTitle}</h2>
+        </div>
+        <div class="ab-faq__list">
+          {(d.faq || []).map((f) => (
+            <details class="ab-faq__item">
+              <summary>
+                <span>{f.q}</span>
+                <svg class="ab-faq__chev" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17. CTA FINAL -->
+  <section class="ab-final" id="proposta">
+    <div class="ab-wrap">
+      {d.finalSplit ? (
+        <div class="ab-final__split">
+          <div class="ab-final__photo">
+            <img src={framer(d.finalImg, 900)} alt="" width="600" height="460" loading="lazy" decoding="async" />
+          </div>
+          <div class="ab-final__card">
+            <h2 class="ab-h2 ab-h2--inv">{d.finalTitle}</h2>
+            <p class="ab-final__sub">{d.finalSub}</p>
+            <button type="button" class="ab-btn" data-abre-form data-cta-pos="final">
+              <span>{d.cta}</span><Fragment set:html={arrow} />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div class="ab-final__banner" style={`--ab-final-img: url('${finalImgCss}')`}>
+          <div class="ab-final__copy">
+            <h2 class="ab-h2 ab-h2--inv">{d.finalTitle}</h2>
+            <p class="ab-final__sub">{d.finalSub}</p>
+            <button type="button" class="ab-btn ab-btn--light" data-abre-form data-cta-pos="final">
+              <span>{d.cta}</span><Fragment set:html={arrow} />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- 18. MODAL -->
+  <dialog id="tpl-lead-modal" class="ab-modal" aria-labelledby="ab-modal-title">
+    <button type="button" class="ab-modal__x" data-fecha-form aria-label="Fechar">&times;</button>
+    <div class="ab-modal__card" id="form">
+      <LeadForm
+        norma={d.norma}
+        titulo={d.formTitulo}
+        sub={d.formSub}
+        cta={d.formCta}
+        obrigado={d.obrigado}
+        simples={true}
+        cargo={true}
+        faturamento={true}
+        labelEmpresa={d.labelEmpresa}
+        whatsapp={true}
+        whatsappNorma={d.norma}
+        whatsappLinha={d.wppLinha}
+        whatsappFixo={true}
+      />
+    </div>
+  </dialog>
+</div>
+
+<script is:inline>
+  (function () {
+    var dlg = document.getElementById("tpl-lead-modal");
+    function openModal() {
+      if (!dlg) return;
+      try { dlg.showModal(); } catch (_) { dlg.setAttribute("open", ""); }
+    }
+    function closeModal() {
+      if (!dlg) return;
+      try { dlg.close(); } catch (_) { dlg.removeAttribute("open"); }
+    }
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest("[data-abre-form]")) {
+        e.preventDefault();
+        openModal();
+        return;
+      }
+      if (t.closest("[data-fecha-form]")) {
+        e.preventDefault();
+        closeModal();
+      }
+    });
+    if (dlg) {
+      dlg.addEventListener("click", function (e) {
+        if (e.target === dlg) closeModal();
+      });
+    }
+
+    var car = document.querySelector("[data-carousel]");
+    if (!car) return;
+    var track = car.querySelector("[data-track]");
+    var cards = track ? track.children : [];
+    var dots = document.querySelectorAll("[data-dots] [data-dot]");
+    if (!track || !cards.length) return;
+
+    function step() {
+      var c = cards[0];
+      var gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
+      return c.getBoundingClientRect().width + gap;
+    }
+    function index() {
+      return Math.max(0, Math.min(cards.length - 1, Math.round(track.scrollLeft / step())));
+    }
+    function paint() {
+      var i = index();
+      for (var k = 0; k < dots.length; k++) {
+        dots[k].classList.toggle("is-on", k === i);
+        if (k === i) dots[k].setAttribute("aria-current", "true");
+        else dots[k].removeAttribute("aria-current");
+      }
+    }
+    function go(i) {
+      i = Math.max(0, Math.min(cards.length - 1, i));
+      track.scrollTo({ left: i * step(), behavior: "smooth" });
+    }
+    car.querySelector("[data-prev]").addEventListener("click", function () { go(index() - 1); });
+    car.querySelector("[data-next]").addEventListener("click", function () { go(index() + 1); });
+    for (var k = 0; k < dots.length; k++) {
+      (function (n) { dots[n].addEventListener("click", function () { go(n); }); })(k);
+    }
+    track.addEventListener("scroll", function () { window.requestAnimationFrame(paint); }, { passive: true });
+  })();
+</script>
+
+<style is:global>
+  /* Barlow self-host (só 500/700 latin) — sem CSS bloqueante do Google Fonts. */
+  @font-face {
+    font-family: "Barlow";
+    font-style: normal;
+    font-weight: 500;
+    font-display: optional;
+    src: url("/fonts/barlow-500-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "Barlow";
+    font-style: normal;
+    font-weight: 700;
+    font-display: optional;
+    src: url("/fonts/barlow-700-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  .ab {
+    --ab-orange: #ff5925;
+    --ab-peach: #ffe1d2;
+    --ab-yellow: #fdd88c;
+    --ab-faq: #3f3f3f;
+    --ab-ink: #2a2b2b;
+    --ab-muted: #3f3f3f;
+    --ab-card: #fbfbfb;
+    font-family: "Barlow", system-ui, sans-serif !important;
+    font-weight: 500;
+    color: var(--ab-ink);
+    background: #fff;
+    line-height: 1.4;
+    overflow-x: clip;
+  }
+  .ab *, .ab *::before, .ab *::after { box-sizing: border-box; }
+  .ab :is(h1, h2, h3, h4, p, li, button, summary, blockquote, figcaption, strong, span) {
+    font-family: "Barlow", system-ui, sans-serif !important;
+  }
+  .ab :is(h1, h2, h3, h4) { font-weight: 700; color: var(--ab-ink); letter-spacing: 0; }
+  .ab strong { font-weight: 700; }
+  .ab img { max-width: 100%; }
+  .ab-wrap { width: min(1216px, calc(100% - 48px)); margin-inline: auto; }
+  .ab-center { display: flex; justify-content: center; }
+  .ab-accent { color: var(--ab-orange); }
+
+  .ab-h1 { font-size: 48px; line-height: 1; font-weight: 700; margin: 0 0 24px; }
+  .ab-h2 { font-size: 40px; line-height: 1.1; font-weight: 700; margin: 0 0 20px; }
+  .ab-h2--center { text-align: center; }
+  .ab :is(h2).ab-h2--inv, .ab-h2--inv { color: #fff; }
+  .ab-h3 { font-size: 22px; line-height: 1.2; font-weight: 700; margin: 0 0 8px; }
+  .ab-p { color: var(--ab-muted); font-size: 18px; line-height: 1.4; margin: 0 0 24px; }
+  .ab-eyebrow {
+    color: var(--ab-orange);
+    font-weight: 700;
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 12px;
+  }
+
+  /* BOTAO */
+  .ab-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 56px;
+    padding: 16px 32px;
+    border: 0;
+    border-radius: 32px;
+    background: var(--ab-orange);
+    color: #fff;
+    font-weight: 500 !important;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    text-decoration: none;
+    transition: filter 0.15s ease, transform 0.15s ease;
+  }
+  .ab-btn:hover { filter: brightness(0.95); transform: translateY(-1px); }
+  .ab-btn__arrow { flex: none; }
+  .ab-btn--light { background: #fff; color: var(--ab-orange); }
+  .ab-btn--green { background: #5ed000; color: #fff; }
+
+  /* HERO */
+  .ab-hero { position: relative; padding: 64px 0 96px; overflow: visible; }
+  .ab-hero__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 40px;
+    align-items: center;
+  }
+  @media (min-width: 960px) {
+    .ab-hero__grid { grid-template-columns: 608fr 591fr; gap: 17px; }
+  }
+  .ab-badge {
+    display: inline-block;
+    margin: 0 0 16px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--ab-peach);
+    color: var(--ab-orange);
+    font-weight: 700;
+    font-size: 16px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .ab-hero__copy { padding-right: 24px; position: relative; z-index: 2; }
+  .ab-hero__sub { font-size: 20px; line-height: 1.4; color: var(--ab-muted); margin: 0 0 32px; max-width: 560px; }
+  .ab-hero__media {
+    position: relative;
+    z-index: 2;
+    isolation: isolate;
+  }
+  .ab-hero__blob {
+    position: absolute;
+    z-index: 0;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .ab-hero__blob--a {
+    width: 70%;
+    height: 56px;
+    right: -18%;
+    top: 8%;
+    background: var(--ab-orange);
+    transform: rotate(-18deg);
+    filter: blur(10px);
+    opacity: 0.9;
+  }
+  .ab-hero__blob--b {
+    width: 62%;
+    height: 44px;
+    right: -12%;
+    top: 18%;
+    background: var(--ab-peach);
+    transform: rotate(-18deg);
+  }
+  .ab-hero__img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    aspect-ratio: 591 / 581;
+    object-fit: cover;
+    border-radius: 24px;
+  }
+  .ab-chips {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .ab-chips li {
+    pointer-events: auto;
+    position: absolute;
+    background: #fff;
+    color: var(--ab-ink);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    white-space: nowrap;
+  }
+  .ab-chips li:nth-child(1) { top: -18px; left: 12%; }
+  .ab-chips li:nth-child(2) { top: 58%; right: -8px; }
+  .ab-chips li:nth-child(3) { bottom: -14px; left: 28%; }
+  @media (max-width: 959px) {
+    .ab-chips li:nth-child(1) { top: 8px; left: 8px; }
+    .ab-chips li:nth-child(2) { top: auto; bottom: 52px; right: 8px; }
+    .ab-chips li:nth-child(3) { bottom: 8px; left: 8px; }
+  }
+
+  /* BRIDGE */
+  .ab-bridge { padding-block: 48px 24px; }
+  .ab-bridge__t { max-width: 960px; margin-inline: auto; }
+  .ab-bridge__t strong { font-weight: 700; }
+
+  /* METRICS */
+  .ab-metrics { padding-block: 24px 96px; }
+  .ab-metrics__card {
+    display: grid;
+    gap: 32px;
+    background: var(--ab-orange);
+    border-radius: 15px;
+    padding: 40px 48px;
+    color: #fff;
+  }
+  @media (min-width: 860px) {
+    .ab-metrics__card { grid-template-columns: repeat(3, 1fr); gap: 48px; }
+  }
+  .ab-metric { text-align: center; }
+  .ab-metric__v { font-size: 56px; line-height: 1; font-weight: 700; color: #fff; }
+  .ab-metric__l { margin: 12px 0 0; color: #fff; font-size: 16px; line-height: 1.3; }
+
+  /* REVIEWS */
+  .ab-reviews { background: var(--ab-peach); padding-block: 96px; border-radius: 0; }
+  .ab-reviews__lead {
+    text-align: center;
+    font-size: clamp(22px, 3vw, 36px);
+    line-height: 1.25;
+    font-weight: 700;
+    max-width: 920px;
+    margin: 0 auto 40px;
+    color: var(--ab-ink);
+  }
+  .ab-reviews__lead .ab-accent { font-weight: 700; }
+  .ab-carousel { position: relative; }
+  .ab-reviews__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(100%, 380px);
+    gap: 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-block: 4px 8px;
+  }
+  .ab-reviews__track::-webkit-scrollbar { display: none; }
+  .ab-review {
+    scroll-snap-align: start;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 28px;
+    border-radius: 20px;
+    color: #fff;
+    background: linear-gradient(160deg, #ff7a3d 0%, #ff5925 55%, #e9460f 100%);
+    min-height: 420px;
+    height: auto;
+  }
+  .ab-review__stars { display: flex; gap: 2px; }
+  .ab-review blockquote {
+    margin: 0;
+    flex: 1;
+    font-size: 16px;
+    line-height: 1.45;
+    color: #fff;
+    overflow: visible;
+    display: block;
+    -webkit-line-clamp: unset;
+  }
+  .ab-review figcaption { display: flex; align-items: center; gap: 12px; }
+  .ab-review__avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #fff; }
+  .ab-review__who { display: flex; flex-direction: column; font-size: 14px; color: rgba(255, 255, 255, 0.9); }
+  .ab-review__who strong { color: #fff; font-size: 16px; }
+  .ab-carousel__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 0;
+    background: #fff;
+    color: var(--ab-orange);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  }
+  .ab-carousel__nav--prev { left: -20px; }
+  .ab-carousel__nav--next { right: -20px; }
+  @media (max-width: 720px) {
+    .ab-carousel__nav--prev { left: -8px; }
+    .ab-carousel__nav--next { right: -8px; }
+  }
+  .ab-dots { display: flex; justify-content: center; gap: 4px; margin-top: 28px; flex-wrap: wrap; }
+  .ab-dots button {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .ab-dots button::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 89, 37, 0.45);
+  }
+  .ab-dots button.is-on::after {
+    width: 26px;
+    border-radius: 6px;
+    background: var(--ab-orange);
+  }
+
+  /* GARANTIA — Framer bold-shape1 atrás do selo */
+  .ab-garantia { padding-block: 96px; background: #fff; overflow: visible; }
+  .ab-garantia__grid { display: grid; gap: 48px; align-items: center; overflow: visible; }
+  @media (min-width: 900px) {
+    .ab-garantia__grid { grid-template-columns: 1fr 1fr; }
+  }
+  .ab-garantia__media {
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+    overflow: visible;
+    aspect-ratio: 453 / 510;
+    width: 100%;
+    max-width: 520px;
+  }
+  .ab-garantia__blob {
+    position: absolute;
+    z-index: 0;
+    height: 18.6%;
+    min-height: 72px;
+    border-radius: 72px;
+    pointer-events: none;
+    transform: rotate(146deg);
+    transform-origin: center center;
+  }
+  .ab-garantia__blob--a {
+    width: 93%;
+    left: -30.5%;
+    top: 14.7%;
+    background: linear-gradient(270deg, rgb(96, 56, 19) 0%, rgb(255, 89, 37) 100%);
+    filter: blur(6px);
+  }
+  .ab-garantia__blob--b {
+    width: 117%;
+    left: -32.5%;
+    top: 36.6%;
+    background: linear-gradient(270deg, rgb(255, 89, 37) 0%, rgb(255, 225, 210) 100%);
+  }
+  .ab-garantia__media img {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+    border-radius: 12px;
+  }
+
+  /* CLIENTES */
+  .ab-clientes { background: var(--ab-orange); padding-block: 72px; color: #fff; }
+  .ab-clientes__head { text-align: center; }
+  .ab-clientes__body {
+    max-width: 760px;
+    margin: 0 auto 40px;
+    color: #fff;
+    font-size: 20px;
+    line-height: 1.4;
+  }
+  .ab-marquee { overflow: hidden; }
+  .ab-marquee__track {
+    display: flex;
+    align-items: center;
+    gap: 64px;
+    width: max-content;
+    animation: ab-marquee 48s linear infinite;
+  }
+  .ab-marquee:hover .ab-marquee__track { animation-play-state: paused; }
+  .ab-marquee__track img {
+    height: 56px;
+    width: auto;
+    max-width: 160px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    flex: none;
+  }
+  @keyframes ab-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ab-marquee__track { animation: none; }
+  }
+
+  /* SELO */
+  .ab-selo { background: var(--ab-peach); padding-block: 96px; }
+  .ab-selo__grid { display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 900px) {
+    .ab-selo__grid { grid-template-columns: 1fr 1fr; }
+  }
+  .ab-selo__media { position: relative; display: grid; place-items: center; min-height: 360px; }
+  .ab-selo__media > img { width: min(100%, 460px); height: auto; display: block; }
+  .ab-selo__chips { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; pointer-events: none; }
+  .ab-selo__chips li {
+    position: absolute;
+    background: #fff;
+    color: var(--ab-ink);
+    font-weight: 700;
+    font-size: 16px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+    white-space: nowrap;
+  }
+  .ab-selo__chips li:nth-child(1) { top: 10%; left: 2%; }
+  .ab-selo__chips li:nth-child(2) { top: 44%; right: 0; }
+  .ab-selo__chips li:nth-child(3) { bottom: 8%; left: 6%; }
+
+  /* MOTIVOS */
+  .ab-motivos { padding-block: 96px; background: #fff; }
+  .ab-motivos__grid { display: grid; gap: 48px; align-items: center; margin-top: 40px; }
+  @media (min-width: 900px) {
+    .ab-motivos__grid { grid-template-columns: 1fr 1fr; }
+  }
+  .ab-motivos__media {
+    position: relative;
+    isolation: isolate;
+    padding: 24px 18px 24px 0;
+  }
+  .ab-motivos__blob {
+    position: absolute;
+    z-index: 0;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .ab-motivos__blob--a {
+    width: 78%;
+    height: 64px;
+    right: -10%;
+    top: 10%;
+    background: var(--ab-orange);
+    transform: rotate(-18deg);
+    filter: blur(12px);
+    opacity: 0.95;
+  }
+  .ab-motivos__blob--b {
+    width: 70%;
+    height: 48px;
+    right: -6%;
+    top: 20%;
+    background: var(--ab-peach);
+    transform: rotate(-18deg);
+  }
+  .ab-motivos__media img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    object-fit: cover;
+  }
+  .ab-motivos__list { display: flex; flex-direction: column; gap: 20px; }
+  .ab-motivos__intro { margin: 0; font-size: 20px; line-height: 1.4; color: var(--ab-muted); }
+  .ab-motivo {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 16px;
+    align-items: start;
+    padding: 20px 24px;
+    background: var(--ab-card);
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  }
+  .ab-motivo .ab-p { margin: 0; font-size: 17px; }
+  .ab-motivo__img {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+  .ab-motivo__n {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--ab-orange);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 22px;
+  }
+
+  /* BENEFICIOS */
+  .ab-bens { background: #ff5925; padding-block: 96px; }
+  .ab-bens__grid {
+    display: grid;
+    gap: 16px;
+    margin-top: 40px;
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 1190px;
+    margin-inline: auto;
+  }
+  @media (min-width: 640px) { .ab-bens__grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1000px) { .ab-bens__grid { grid-template-columns: repeat(5, 1fr); } }
+  .ab-ben {
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 14px 18px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    min-height: 168px;
+  }
+  .ab-ben img {
+    width: 86px;
+    height: 64px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 12px;
+  }
+  .ab-ben__t {
+    margin: 0;
+    padding: 0;
+    color: #ff5925;
+    font-size: 15px;
+    line-height: 1.2;
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  /* PASSOS */
+  .ab-passos { padding-block: 96px; background: #fff; }
+  .ab-passos__list {
+    list-style: none;
+    margin: 48px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 24px;
+  }
+  @media (min-width: 720px) { .ab-passos__list { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) {
+    .ab-passos__list { grid-template-columns: repeat(3, 1fr); }
+    .ab-passos__list li:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  }
+  .ab-passo {
+    background: var(--ab-card);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.08);
+  }
+  .ab-passo__icon {
+    display: block;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    margin-bottom: 16px;
+  }
+  .ab-passo__n { margin: 0 0 12px; color: var(--ab-orange); font-weight: 700; font-size: 25px; line-height: 1; }
+  .ab-passo__body { margin: 0; color: var(--ab-muted); font-size: 18px; line-height: 1.4; }
+  .ab-passo__body strong { color: var(--ab-ink); }
+
+  /* CASE */
+  .ab-case { background: var(--ab-orange); padding-block: 96px; }
+  .ab-case__card { background: #fff; border-radius: 24px; padding: 48px; }
+  .ab-case__grid { display: grid; gap: 40px; align-items: center; margin-top: 24px; }
+  @media (min-width: 900px) {
+    .ab-case__grid { grid-template-columns: 1.1fr 0.9fr; }
+  }
+  .ab-case__video { position: relative; padding-top: 56.25%; border-radius: 16px; overflow: hidden; background: #111; }
+  .ab-case__video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .ab-case__q { margin: 0 0 16px; font-size: 28px; line-height: 1.2; font-weight: 700; color: var(--ab-ink); }
+  .ab-case__who { margin: 0 0 28px; color: var(--ab-muted); font-size: 18px; }
+  .ab-case__who strong { color: var(--ab-ink); }
+
+  /* PAIR (porque / cobertura) */
+  .ab-pair { display: flex; flex-direction: column; }
+
+  /* POR QUE */
+  .ab-porque { padding-block: 96px; background: #fff; }
+  .ab-porque__box {
+    background: var(--ab-yellow);
+    border-radius: 15px;
+    padding: 64px 48px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .ab-porque__sub { margin: 0 0 32px; font-size: 20px; color: var(--ab-ink); }
+  .ab-checks {
+    list-style: none;
+    margin: 0 0 40px;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+    max-width: 760px;
+    text-align: left;
+  }
+  .ab-checks li {
+    position: relative;
+    padding-left: 34px;
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--ab-ink);
+  }
+  .ab-checks li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ab-orange)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")
+      center / 14px no-repeat;
+  }
+
+  /* COBERTURA */
+  .ab-cobertura { padding-block: 96px; background: #fff; }
+  .ab-cobertura__grid { display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 900px) {
+    .ab-cobertura__grid { grid-template-columns: 1fr 1fr; }
+  }
+  .ab-cobertura__accent { margin-bottom: 20px; }
+  .ab-cobertura__media img { display: block; width: 100%; height: auto; border-radius: 20px; }
+
+  /* ETAPAS */
+  .ab-etapas { padding-block: 96px; background: #fff; }
+  .ab-etapas__col { width: min(920px, calc(100% - 48px)); margin-inline: auto; }
+  .ab-etapas__lead { text-align: center; font-size: 18px; color: var(--ab-muted); margin: 0 0 32px; }
+  .ab-etapas__list {
+    list-style: none;
+    margin: 0 0 40px;
+    padding: 0;
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 720px) {
+    .ab-etapas__list { grid-template-columns: repeat(2, 1fr); }
+  }
+  .ab-etapas__list li {
+    margin: 0;
+    padding: 28px 24px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+    text-align: left;
+  }
+  .ab-etapas__n {
+    display: block;
+    color: var(--ab-orange);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0 0 10px;
+  }
+  .ab-etapas__list p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--ab-ink);
+  }
+
+  /* PRECO */
+  .ab-preco { background: var(--ab-peach); padding-block: 96px; }
+  .ab-preco__body {
+    max-width: 760px;
+    margin: 0 auto 32px;
+    text-align: center;
+    font-size: 20px;
+    line-height: 1.4;
+    color: var(--ab-ink);
+  }
+
+  /* FAQ */
+  .ab-faq { padding-block: 96px; background: #fff; }
+  .ab-faq__box {
+    background: var(--ab-faq);
+    border-radius: 24px;
+    padding: 56px 48px;
+    display: grid;
+    gap: 40px;
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .ab-faq__box { grid-template-columns: 0.8fr 1.2fr; }
+    .ab-faq__head { position: sticky; top: 24px; }
+  }
+  .ab-faq__eyebrow {
+    margin: 0 0 12px;
+    color: var(--ab-yellow);
+    font-weight: 700;
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .ab-faq__item { border-bottom: 1px solid rgba(255, 255, 255, 0.22); padding: 18px 0; color: #fff; }
+  .ab-faq__item:first-child { padding-top: 0; }
+  .ab-faq__item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .ab-faq__item summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-size: 20px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: #fff;
+    min-height: 44px;
+  }
+  .ab-faq__item summary::-webkit-details-marker { display: none; }
+  .ab-faq__chev { flex: none; transition: transform 0.2s ease; }
+  .ab-faq__item[open] .ab-faq__chev { transform: rotate(180deg); }
+  .ab-faq__item p { margin: 12px 0 0; font-size: 17px; line-height: 1.45; color: #fff; }
+
+  /* CTA FINAL */
+  .ab-final { padding-block: 0 96px; background: #fff; }
+  .ab-final__banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    min-height: 320px;
+    padding: 56px 48px;
+    display: flex;
+    align-items: center;
+    background:
+      linear-gradient(90deg, rgba(255, 89, 37, 0.98) 0%, rgba(255, 89, 37, 0.8) 45%, rgba(255, 89, 37, 0.1) 75%, transparent 100%),
+      var(--ab-final-img) right center / cover no-repeat,
+      var(--ab-orange);
+  }
+  .ab-final__copy { max-width: 560px; }
+  .ab-final__sub { margin: 0 0 28px; color: #fff; font-size: 20px; line-height: 1.4; }
+  .ab-final__split { display: grid; gap: 0; border-radius: 24px; overflow: hidden; }
+  @media (min-width: 900px) {
+    .ab-final__split { grid-template-columns: 1fr 1fr; }
+  }
+  .ab-final__photo img { display: block; width: 100%; height: 100%; min-height: 320px; object-fit: cover; }
+  .ab-final__card { background: #5a3a14; padding: 56px 48px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+
+  /* MODAL */
+  .ab-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto !important;
+    height: fit-content;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    width: min(520px, calc(100vw - 24px));
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: #fefefe;
+    color: var(--ab-ink);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+  }
+  .ab-modal:not([open]) { display: none; }
+  .ab-modal::backdrop { background: rgba(10, 10, 12, 0.62); }
+  .ab-modal__x {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #555;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .ab-modal__card { padding: 8px 4px 4px; }
+  .ab-modal .lead-card { box-shadow: none; border: 0; background: transparent; }
+  .ab-modal button[type="submit"],
+  .ab-modal .btn--primary {
+    background: #ff5925 !important;
+    border-color: #ff5925 !important;
+    color: #fff !important;
+  }
+  .ab-modal button[type="submit"]:hover,
+  .ab-modal .btn--primary:hover { filter: brightness(0.95); }
+
+  /* MOBILE */
+  @media (max-width: 720px) {
+    .ab-wrap { width: min(1216px, calc(100% - 32px)); }
+    .ab-h1 { font-size: 34px; }
+    .ab-h2 { font-size: 30px; }
+    .ab-hero { padding: 40px 0 64px; }
+    .ab-hero__copy { padding-right: 0; }
+    .ab-btn { width: 100%; max-width: 100%; }
+    .ab-carousel { padding-inline: 8px; }
+    .ab-carousel__nav { width: 44px; height: 44px; }
+    .ab-reviews, .ab-garantia, .ab-selo, .ab-motivos, .ab-bens, .ab-passos, .ab-case,
+    .ab-porque, .ab-cobertura, .ab-etapas, .ab-preco, .ab-faq { padding-block: 64px; }
+    .ab-garantia__media { max-width: none; }
+    .ab-metrics { padding-bottom: 64px; }
+    .ab-metrics__card { padding: 32px 24px; }
+    .ab-metric__v { font-size: 44px; }
+    .ab-case__card, .ab-porque__box, .ab-faq__box, .ab-final__card, .ab-final__banner { padding: 32px 24px; }
+    .ab-reviews__lead { font-size: 20px; }
+    .ab-selo__chips li { font-size: 14px; padding: 8px 12px; }
+    .ab-case__q { font-size: 22px; }
+    .ab-modal { width: min(560px, calc(100vw - 24px)); padding: 20px 16px 24px; }
+  }
+</style>

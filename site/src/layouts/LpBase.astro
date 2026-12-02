@@ -20,6 +20,10 @@ const {
   h1Experimento = null,
   hideChrome = false,
   lcpImage = "",
+  /** Só LPs ab-sn *-astro: corta preload Montserrat/iconify e adia oaiq/dstrack. */
+  abSnPerf = false,
+  /** Campanha na conta antiga Templum Consultoria (995-175-0345 → AW-1065643610). */
+  adsContaAntiga = false,
 } = Astro.props;
 
 const h1Config = configCliente(h1Experimento);
@@ -62,11 +66,30 @@ const allSchemas = schemas;
     <!-- Meta Pixel: código base OFICIAL, carrega imediato (init + PageView). -->
     <MetaPixel />
 
-    <!-- Pixel da OpenAI: base em todas as páginas, conversão só nas de obrigado. -->
-    <OaiqPixel />
-
-    <!-- dstrack: bootloader de analytics em todas as páginas. -->
-    <DstrackPixel />
+    {/* ab-sn *-astro: oaiq/dstrack só no boot (gesto/idle), como o kit. Demais LPs iguais. */}
+    {abSnPerf ? (
+      <script is:inline>
+        window.__loadOaiq = function () {
+          if (window.__oaiqLoaded) return; window.__oaiqLoaded = true;
+          !function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f)}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");
+          oaiq("init",{pixelId:"YQQb4HvF2y3zkKZNbiuMNT",debug:true});
+        };
+        window.__loadDstrack = function () {
+          if (window.__dstrackLoaded) return; window.__dstrackLoaded = true;
+          var s = document.createElement("script");
+          s.async = true;
+          s.src = "https://c.dstrack.co/api/analytics/bootloader/modular/?site=QY5CHDB6H0";
+          (document.head || document.documentElement).appendChild(s);
+        };
+      </script>
+    ) : (
+      <>
+        <!-- Pixel da OpenAI: base em todas as páginas, conversão só nas de obrigado. -->
+        <OaiqPixel />
+        <!-- dstrack: bootloader de analytics em todas as páginas. -->
+        <DstrackPixel />
+      </>
+    )}
 
     <!-- Diagnóstico: dá nome ao dono do erro de JS que aparece no Clarity. -->
     <ClarityDiag />
@@ -97,6 +120,8 @@ const allSchemas = schemas;
           else window.__gtagFallback();
           // Meta Pixel: stub e fila já rodaram no <head>; aqui sai só o download.
           if (typeof window.__loadMetaPixel === "function") window.__loadMetaPixel();
+          if (typeof window.__loadOaiq === "function") window.__loadOaiq();
+          if (typeof window.__loadDstrack === "function") window.__loadDstrack();
         }
         window.__tplBootTracking = boot;
         var evs = ["pointerdown","touchstart","keydown","scroll","mousemove"];
@@ -110,7 +135,6 @@ const allSchemas = schemas;
       })();
     </script>
 
-    <slot name="head" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <title>{title}</title>
@@ -130,16 +154,85 @@ const allSchemas = schemas;
       <script type="application/ld+json" set:html={JSON.stringify(s)} />
     ))}
 
-    {lcpImage && <link rel="preload" as="image" href={lcpImage} type="image/avif" fetchpriority="high" />}
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/montserrat-500.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/montserrat-600.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/montserrat-800.woff2" crossorigin />
-
-    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js" defer is:inline></script>
+    {lcpImage && <link rel="preload" as="image" href={lcpImage} fetchpriority="high" />}
+    <slot name="head" />
+    {!abSnPerf && (
+      <>
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/montserrat-500.woff2" crossorigin />
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/montserrat-600.woff2" crossorigin />
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/montserrat-800.woff2" crossorigin />
+        <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js" defer is:inline></script>
+      </>
+    )}
 
     <TrackingKit />
+    {adsContaAntiga && (
+      <>
+        {/* Mesmo pacote do Framer Ads: GTM-WC3P2SNP + AW-1065643610. */}
+        <script is:inline>
+          (function () {
+            if (window.__tplMsgIncludesShim) return;
+            window.__tplMsgIncludesShim = 1;
+            var proto = EventTarget.prototype;
+            var orig = proto.addEventListener;
+            proto.addEventListener = function (type, listener, options) {
+              if (type === "message" && typeof listener === "function") {
+                var wrapped = function (ev) {
+                  try {
+                    return listener.call(this, ev);
+                  } catch (err) {
+                    var m = err && err.message != null ? String(err.message) : String(err);
+                    if (m.indexOf("includes is not a function") !== -1) return;
+                    throw err;
+                  }
+                };
+                return orig.call(this, type, wrapped, options);
+              }
+              return orig.call(this, type, listener, options);
+            };
+          })();
+        </script>
+        <script is:inline>
+          (function (w, d, s, l, i) {
+            w[l] = w[l] || [];
+            w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+            var f = d.getElementsByTagName(s)[0],
+              j = d.createElement(s),
+              dl = l != "dataLayer" ? "&l=" + l : "";
+            j.async = true;
+            j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+            f.parentNode.insertBefore(j, f);
+          })(window, document, "script", "dataLayer", "GTM-WC3P2SNP");
+        </script>
+        <script is:inline>
+          // Conta antiga (995-175-0345). Conversão de lead no /obrigado (extraSendTo).
+          window.__tplAdsContaAntiga = true;
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = window.gtag || function () { dataLayer.push(arguments); };
+          if (!window.__tplAdsAntigaCfg) {
+            window.__tplAdsAntigaCfg = true;
+            var adsAntiga = document.createElement("script");
+            adsAntiga.async = true;
+            adsAntiga.src = "https://www.googletagmanager.com/gtag/js?id=AW-1065643610";
+            document.head.appendChild(adsAntiga);
+            gtag("js", new Date());
+            gtag("config", "AW-1065643610", { allow_enhanced_conversions: true });
+          }
+        </script>
+      </>
+    )}
   </head>
   <body>
+    {adsContaAntiga && (
+      <noscript>
+        <iframe
+          src="https://www.googletagmanager.com/ns.html?id=GTM-WC3P2SNP"
+          height="0"
+          width="0"
+          style="display:none;visibility:hidden"
+        ></iframe>
+      </noscript>
+    )}
 
     {hideChrome ? null : (
     <header class="lp-header">

@@ -14,6 +14,7 @@ dist/
 # Backups/documentos privados (rollback DNS etc.) — NUNCA versionar
 _backup-*
 _private/
+site/_framer-ab-sn-backup/
 
 # macOS
 .DS_Store
