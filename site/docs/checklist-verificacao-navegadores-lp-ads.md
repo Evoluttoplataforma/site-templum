@@ -10,9 +10,9 @@ Marque cada célula: OK / FALHA / N/A. Uma FALHA bloqueia cutover.
 | 1 | https://templum.com.br/ab-sn/iso-27001/ | Ads (Astro) |
 | 2 | https://templum.com.br/ab-sn/pbqp-h/ | Ads (Astro) |
 | 3 | https://templum.com.br/ab-sn/iso-45001/ | Ads (Astro) |
-| 4 | https://templum.com.br/ab/iso-9001-novembro-certificacao/ | Ads (Framer até cutover) |
+| 4 | https://templum.com.br/ab/iso-9001-novembro-certificacao/ | Ads (Astro) |
 | 5 | https://templum.com.br/ab-sn/iso-45001-astro/ | Redirect → Ads |
-| 6 | https://templum.com.br/ab/iso-9001-novembro-certificacao-astro/ | Preview (só se ainda existir) |
+| 6 | https://templum.com.br/ab/iso-9001-novembro-certificacao-astro/ | Redirect → Ads |
 
 Testar **1 e 2** sempre. Testar **3 e 4** antes de qualquer cutover. Previews **5 e 6** só na validação Astro.
 
@@ -88,7 +88,7 @@ Abrir a LP com `?trk=1`, clicar um CTA (liga o boot), depois conferir.
 | CSS `/_astro/*.css` | HTTP 200 (não 404) | [ ] |
 | Fonte `/fonts/barlow-*.woff2` | HTTP 200 | [ ] |
 
-Framer Ads (9001/45001 enquanto não houver cutover): GTM + AW-1065643610; form via `lead-inbound` (não exige `data-trk-event`).
+Todas as LPs Ads `/ab-sn/*` e `/ab/iso-9001-novembro-certificacao/` estão em Astro (`adsContaAntiga` + TrackingKit + LeadForm).
 
 ## Console (DevTools)
 

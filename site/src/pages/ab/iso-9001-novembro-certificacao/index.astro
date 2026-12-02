@@ -1,0 +1,39 @@
+---
+/**
+ * LP Ads /ab/iso-9001-novembro-certificacao/ — Astro (cutover da Framer).
+ * Tracking: LeadForm + LpBase (TrackingKit / Meta / Ads) → /consultoria/iso-9001-obrigado.
+ * Framer arquivada em site/_framer-ab-sn-backup/iso-9001-novembro-certificacao/.
+ */
+import LpBase from "../../../layouts/LpBase.astro";
+import Iso9001AbPage from "../../../components/ab/Iso9001AbPage.astro";
+import d from "../../../data/ab/iso-9001-novembro.js";
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: d.faq.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
+const heroLcp = `${d.heroImage}?scale-down-to=768`;
+---
+
+<LpBase
+  title={`${d.title} | Templum`}
+  description={d.description}
+  hideChrome={true}
+  noindex={false}
+  abSnPerf={true}
+  adsContaAntiga={true}
+  lcpImage={heroLcp}
+  formAnchor="#form"
+  schemas={[faqSchema]}
+>
+  <link slot="head" rel="preload" as="font" type="font/woff2" href="/fonts/barlow-500-latin.woff2" crossorigin />
+  <link slot="head" rel="preload" as="font" type="font/woff2" href="/fonts/barlow-700-latin.woff2" crossorigin />
+  <link slot="head" rel="preconnect" href="https://framerusercontent.com" crossorigin />
+  <Iso9001AbPage d={d} />
+</LpBase>
