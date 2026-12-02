@@ -94,15 +94,36 @@ const allSchemas = schemas;
     <!-- Diagnóstico: dá nome ao dono do erro de JS que aparece no Clarity. -->
     <ClarityDiag />
 
-    <script is:inline>
+    <script is:inline define:vars={{ adsContaAntiga }}>
       window.dataLayer = window.dataLayer || [];
       window.gtag = function(){ dataLayer.push(arguments); };
+      // Com adsContaAntiga o GTM-WC3P2SNP já dispara G-2BW8QTYLB5: não reinjetar
+      // GA4 no boot/kit (page_view duplicava). Clarity: garantir 1x em todas as LPs.
+      window.__tplGtmOwnsGa4 = !!adsContaAntiga;
       (function () {
         var done = false;
+        var gtmOwnsGa4 = !!window.__tplGtmOwnsGa4;
+        function ensureClarity() {
+          if (window.__tplClarityBooted) return;
+          if (document.querySelector('script[src*="clarity.ms/tag/"]')) {
+            window.__tplClarityBooted = true;
+            return;
+          }
+          window.__tplClarityBooted = true;
+          (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","sr5nwfj8jc");
+        }
         function boot() {
           if (done) return; done = true;
-          (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","sr5nwfj8jc");
-          var g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id=G-2BW8QTYLB5";document.head.appendChild(g);
+          ensureClarity();
+          if (!gtmOwnsGa4) {
+            var g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id=G-2BW8QTYLB5";document.head.appendChild(g);
+          } else {
+            try {
+              if (window.TRACKING_CONFIG && window.TRACKING_CONFIG.ga4) {
+                window.TRACKING_CONFIG.ga4.measurementId = "";
+              }
+            } catch (e) {}
+          }
           gtag("js", new Date());
           // G-2BW8QTYLB5 e AW-17896226473 já são configurados pelo 02-dispatch.js do
           // tracking-kit (mesmos ids do TRACKING_CONFIG); configurá-los aqui também
@@ -113,7 +134,7 @@ const allSchemas = schemas;
           gtag("config","G-FV41GWD427",{send_page_view:false});
           window.__gtagFallback = function () {
             if (window.__gtagFbDone) return; window.__gtagFbDone = true;
-            gtag("config","G-2BW8QTYLB5",{send_page_view:false});
+            if (!gtmOwnsGa4) gtag("config","G-2BW8QTYLB5",{send_page_view:false});
             gtag("config","AW-17896226473");
           };
           if (typeof window.__loadTrackingKit === "function") window.__loadTrackingKit();
