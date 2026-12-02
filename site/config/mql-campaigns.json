@@ -131,6 +131,25 @@
         "utm_medium": "lp",
         "utm_campaign": "diagnostico-iso-9001-campanha"
       }
+    },
+    {
+      "key": "ranking_pqta_live_0912",
+      "slug": "ranking-pqta-live-0912",
+      "label": "Ranking PQTA 2027 · encontro online 09/12/2026",
+      "lpPath": "/consultoria/pqta/evento-09-12/",
+      "crmTags": ["PQTA27", "PQTA27_ENCONTRO_0912"],
+      "crmSource": "Ranking PQTA Live",
+      "crmDest": "lives",
+      "titleStyle": "contact",
+      "notes": "Inscrição no encontro Ranking PQTA 2027, 09/12/2026 às 10h (horário de Brasília).",
+      "customFields": true,
+      "manychatTags": ["PQTA27", "PQTA27_ENCONTRO_0912"],
+      "mailchimpTags": ["PQTA27", "PQTA27_ENCONTRO_0912"],
+      "utmDefaults": {
+        "utm_source": "site",
+        "utm_medium": "lp",
+        "utm_campaign": "ranking-pqta-live-0912"
+      }
     }
   ]
 }

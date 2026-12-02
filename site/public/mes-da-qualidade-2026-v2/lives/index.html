@@ -333,9 +333,9 @@
             </div>
           </div>
           <section class="tarefa" aria-labelledby="tarefa-titulo">
-            <p class="tarefa__quando">Para segunda, 16 de novembro, às 16h</p>
+            <p class="tarefa__quando">Para segunda, 30 de novembro, às 16h</p>
             <h2 id="tarefa-titulo">O que fazer antes do próximo encontro<span class="dot">.</span></h2>
-            <p class="sub">Revisar a parte de Inteligência de Mercado, Planejamento Estratégico, dos Processos da empresa, criar os Departamentos e os Cargos. Experimentar a parte do Recrutamento e Onboarding dos colaboradores. No dia 16 a Dani vai continuar aprofundando o SG com você.</p>
+            <p class="sub">Seguir nos indicadores e nas melhorias que saíram da última aula. No dia 30 o Igor trabalha Performance com IA e melhoria contínua com você.</p>
           </section>
         </div>
       </div>
@@ -398,9 +398,9 @@
       id: "encontros",
       aulas: [
         { capa: "Capa 4", arquivo: "capas/capa-4.webp", dia: "9/11", quando: "9 de novembro às 16h", titulo: "Performance de processos e valor", quem: "Com Igor Furniel", libera: "2026-11-09T20:00:00.000Z", video: "https://vimeo.com/1245243890#t=27" },
-        { capa: "Capa 5", arquivo: "capas/capa-5.webp", dia: "16/11", quando: "16 de novembro às 16h", titulo: "Performance na execução", quem: "Com Daniela Albuquerque", libera: "2026-11-16T20:00:00.000Z", video: "" },
-        { capa: "Capa 6", arquivo: "capas/capa-6.webp", dia: "23/11", quando: "23 de novembro às 16h", titulo: "Performance de indicadores e melhoria", quem: "Com Daniela Albuquerque", libera: "2026-11-23T20:00:00.000Z", video: "" },
-        { capa: "Capa 7", arquivo: "capas/capa-7.webp", dia: "30/11", quando: "30 de novembro às 16h", titulo: "Performance com IA e melhoria contínua", quem: "Com Igor Furniel", libera: "2026-11-30T20:00:00.000Z", video: "" }
+        { capa: "Capa 5", arquivo: "capas/capa-5.webp", dia: "16/11", quando: "16 de novembro às 16h", titulo: "Performance na execução", quem: "Com Daniela Albuquerque", libera: "2026-11-16T20:00:00.000Z", video: "https://vimeo.com/1247393777#t=371" },
+        { capa: "Capa 6", arquivo: "capas/capa-6.webp", dia: "23/11", quando: "23 de novembro às 16h", titulo: "Performance de indicadores e melhoria", quem: "Com Daniela Albuquerque", libera: "2026-11-23T20:00:00.000Z", video: "https://vimeo.com/1249452292#t=1364" },
+        { capa: "Capa 7", arquivo: "capas/capa-7.webp", dia: "30/11", quando: "30 de novembro às 16h", titulo: "Performance com IA e melhoria contínua", quem: "Com Igor Furniel", libera: "2026-11-30T20:00:00.000Z", video: "https://vimeo.com/1251453090/8ee6e72e4c#t=2598" }
       ]
     }
   ];
@@ -414,10 +414,10 @@
   function videoDe(url) {
     if (!url) return null;
     var s = String(url);
-    var vimeo = s.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    var vimeo = s.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([A-Za-z0-9]+))?/);
     if (vimeo) {
       var inicio = s.match(/#t=(\d+)/);
-      return { tipo: "vimeo", id: vimeo[1], inicio: inicio ? inicio[1] : null };
+      return { tipo: "vimeo", id: vimeo[1], hash: vimeo[2] || null, inicio: inicio ? inicio[1] : null };
     }
     var youtube = s.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{6,})/);
     if (youtube) return { tipo: "youtube", id: youtube[1] };
@@ -452,7 +452,10 @@
     var base = video.tipo === "vimeo"
       ? "https://player.vimeo.com/video/" + video.id
       : "https://www.youtube-nocookie.com/embed/" + video.id;
-    var qs = autoplay ? "?autoplay=1" : "";
+    var params = [];
+    if (autoplay) params.push("autoplay=1");
+    if (video.hash) params.push("h=" + video.hash);
+    var qs = params.length ? "?" + params.join("&") : "";
     if (video.tipo === "vimeo" && video.inicio) {
       frame.src = base + qs + "#t=" + video.inicio + "s";
     } else {

@@ -370,8 +370,17 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
-    if (url.pathname === "/black-november" || url.pathname === "/black-november/") {
-      url.pathname = "/black-friday/";
+    if (
+      url.pathname === "/black-november" ||
+      url.pathname === "/black-november/" ||
+      url.pathname === "/black-friday" ||
+      url.pathname === "/black-friday/" ||
+      url.pathname === "/black-friday-lp" ||
+      url.pathname === "/black-friday-lp/" ||
+      url.pathname === "/black-friday-templum-os" ||
+      url.pathname === "/black-friday-templum-os/"
+    ) {
+      url.pathname = "/";
       return Response.redirect(url.toString(), 301);
     }
 
