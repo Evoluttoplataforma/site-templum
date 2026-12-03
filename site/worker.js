@@ -13,6 +13,9 @@
 //                             site_whatsapp_refs e grava cf_utm_* / página / produto / gclid
 //                             se estiverem vazios (header X-Templum-Ref-Apply + secret
 //                             WHATSAPP_REF_APPLY_SECRET). Usado pelas automações INBOUND.
+//                             Com ref + gclid/gbraid/wbraid reais: chama templum-gads-evento
+//                             (lead + formulario / wpp-{ref}), mesmos order_id do fluxo 901c.
+//                             Clique de teste não envia. Dedupe no Google/edge.
 //   POST /api/meta-natives-apply → Lead Ads Meta: copia Full name / Phone number /
 //                             empresa (e e-mail custom se houver) para campos nativos,
 //                             formata telefone 55… e grava UTM a partir de __meta.
@@ -263,7 +266,7 @@ export default {
         });
       }
       if (request.method !== "POST") return corsJson({ ok: false, error: "method_not_allowed" }, 405);
-      return handleWhatsappRefApply(request, env);
+      return handleWhatsappRefApply(request, env, ctx);
     }
     if (url.pathname === "/api/meta-natives-apply") {
       if (request.method === "OPTIONS") {
@@ -1945,23 +1948,32 @@ async function handleWhatsappRef(request, env) {
 
 const WHATSAPP_REF_CODE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
 
-function extractLeadIdFromWebhook(body) {
-  if (!body || typeof body !== "object") return "";
-  const candidates = [
-    body.lead_id,
-    body.leadId,
-    body.id,
-    body.lead && body.lead.id,
-    body.data && body.data.id,
-    body.data && body.data.lead && body.data.lead.id,
-    body.payload && body.payload.id,
-    body.payload && body.payload.lead_id,
-  ];
+function extractLeadIdFromWebhook(body, requestUrl) {
+  const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const candidates = [];
+  // lead_id na query sobrevive ao whatsapp_inbound do Orbit quando o body
+  // chega com {id} literal (objeto sem interpolação).
+  if (requestUrl) {
+    try {
+      const q = new URL(requestUrl).searchParams;
+      candidates.push(q.get("lead_id"), q.get("id"));
+    } catch (_) {}
+  }
+  if (body && typeof body === "object") {
+    candidates.push(
+      body.lead_id,
+      body.leadId,
+      body.id,
+      body.lead && body.lead.id,
+      body.data && body.data.id,
+      body.data && body.data.lead && body.data.lead.id,
+      body.payload && body.payload.id,
+      body.payload && body.payload.lead_id,
+    );
+  }
   for (const c of candidates) {
     const id = String(c || "").trim();
-    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
-      return id.toLowerCase();
-    }
+    if (uuidRe.test(id)) return id.toLowerCase();
   }
   return "";
 }
@@ -2204,14 +2216,14 @@ async function applyWhatsappRefToLead(env, leadId, opts) {
   return result;
 }
 
-async function handleWhatsappRefApply(request, env) {
+async function handleWhatsappRefApply(request, env, ctx) {
   const expected = String(env.WHATSAPP_REF_APPLY_SECRET || "").trim();
   const got = String(request.headers.get("X-Templum-Ref-Apply") || "").trim();
   if (!expected || got !== expected) return corsJson({ ok: false, error: "unauthorized" }, 401);
 
   let body = {};
   try { body = await request.json(); } catch (_) { body = {}; }
-  const leadId = extractLeadIdFromWebhook(body);
+  const leadId = extractLeadIdFromWebhook(body, request.url);
   if (!leadId) return corsJson({ ok: false, error: "lead_id" }, 400);
 
   try {
@@ -2231,11 +2243,146 @@ async function handleWhatsappRefApply(request, env) {
       : textBits;
     const result = await applyWhatsappRefToLead(env, leadId, { messageHint });
     if (!result.ok) return corsJson(result, 502);
+    // Ads em paralelo ao Orbit 901c. Mesmos order_id → edge/Google deduplicam.
+    // Não cria ação nova; não mexe em lance/campanha.
+    const adsJob = fireWhatsappAdsAfterApply(env, leadId, result).catch((e) => {
+      console.error("[whatsapp-ads-after-apply]", e && e.message);
+      return { ok: false, erro: String(e && e.message || e).slice(0, 120) };
+    });
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(adsJob);
+    else await adsJob;
     return corsJson(result);
   } catch (e) {
     console.error("[whatsapp-ref-apply]", e && e.message);
     return corsJson({ ok: false, error: "fetch_failed" }, 502);
   }
+}
+
+// ---------------------------------------------------------------------------
+// WhatsApp → Ads (pós-apply): mesmos order_id do fluxo Orbit 901c.
+// formulario Conta 2026 (ação 7637235753) = wpp-{ref}
+// lead Conta antiga = {lead_id}:lead
+// Só envia com gclid/gbraid/wbraid reais (sem teste). Sem heal/cron aqui.
+// ---------------------------------------------------------------------------
+const GADS_EVENTO_URL =
+  "https://yfpdrckyuxltvznqfqgh.supabase.co/functions/v1/templum-gads-evento";
+const GADS_CLIQUE_TESTE = /teste|test/i;
+
+function gadsSbBase(env) {
+  return {
+    url: env.SUPABASE_URL || "https://yfpdrckyuxltvznqfqgh.supabase.co",
+    key: env.SUPABASE_SERVICE_KEY || env.SUPABASE_ANON_KEY || "",
+  };
+}
+
+async function gadsConfigGet(env, chave) {
+  const { url, key } = gadsSbBase(env);
+  if (!key) return "";
+  const r = await fetch(
+    `${url}/rest/v1/gads_config?chave=eq.${encodeURIComponent(chave)}&select=valor&limit=1`,
+    {
+      headers: {
+        apikey: key,
+        authorization: "Bearer " + key,
+        accept: "application/json",
+      },
+    },
+  ).catch(() => null);
+  if (!r || !r.ok) return "";
+  const rows = await r.json().catch(() => []);
+  return rows && rows[0] ? String(rows[0].valor || "") : "";
+}
+
+function temCliqueAdsReal(gclid, gbraid, wbraid) {
+  const g = String(gclid || "").trim();
+  const b = String(gbraid || "").trim();
+  const w = String(wbraid || "").trim();
+  if (!(g || b || w)) return false;
+  if (GADS_CLIQUE_TESTE.test(g) || GADS_CLIQUE_TESTE.test(b) || GADS_CLIQUE_TESTE.test(w)) {
+    return false;
+  }
+  return true;
+}
+
+async function callTemplumGadsEvento(env, payload) {
+  const bridge = await gadsConfigGet(env, "bridge_key_eventos");
+  if (!bridge) return { ok: false, erro: "bridge_key_ausente" };
+  const r = await fetch(GADS_EVENTO_URL, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-bridge-key": bridge,
+    },
+    body: JSON.stringify(payload),
+  }).catch(() => null);
+  if (!r) return { ok: false, erro: "fetch_failed" };
+  const j = await r.json().catch(() => ({}));
+  return { http: r.status, ...j };
+}
+
+async function sendWhatsappAdsConversions(env, opts) {
+  const leadId = String(opts.lead_id || "").trim();
+  const ref = String(opts.wpp_ref || "").trim().toUpperCase();
+  const gclid = String(opts.gclid || "").trim() || null;
+  const gbraid = String(opts.gbraid || "").trim() || null;
+  const wbraid = String(opts.wbraid || "").trim() || null;
+  if (!leadId || !WHATSAPP_REF_CODE.test(ref)) {
+    return { ok: false, skipped: "sem_lead_ou_ref" };
+  }
+  if (!temCliqueAdsReal(gclid, gbraid, wbraid)) {
+    return { ok: false, skipped: "sem_clique" };
+  }
+  const base = {
+    lead_id: leadId,
+    telefone: opts.telefone || "",
+    email: opts.email || "",
+    gclid,
+    gbraid,
+    wbraid,
+    wpp_ref: ref,
+  };
+  if (opts.momento) base.momento = opts.momento;
+  const out = { ref, lead_id: leadId, origem: opts.origem || "worker" };
+  out.lead = await callTemplumGadsEvento(env, { ...base, evento: "lead" });
+  out.formulario = await callTemplumGadsEvento(env, {
+    ...base,
+    evento: "formulario",
+    transaction_id: "wpp-" + ref,
+  });
+  out.ok = true;
+  return out;
+}
+
+async function fireWhatsappAdsAfterApply(env, leadId, applyResult) {
+  const ref = String((applyResult && applyResult.ref) || "").trim().toUpperCase();
+  if (!WHATSAPP_REF_CODE.test(ref)) return { skipped: "no_ref" };
+
+  const token = env.ORBIT_CRM_API_KEY;
+  let card = null;
+  if (token) {
+    const get = await fetch(`${ORBIT_BASE}/leads/${leadId}`, {
+      headers: { authorization: "Bearer " + token, accept: "application/json" },
+    }).catch(() => null);
+    if (get && get.ok) {
+      const payload = await get.json().catch(() => ({}));
+      card = payload.data || payload.lead || payload;
+    }
+  }
+  const cf = (card && card.custom_fields) || {};
+  const refRow = await lookupWhatsappRefRow(env, ref);
+  const gclid = (refRow && refRow.gclid) || cf.cf_gclid || "";
+  const gbraid = (refRow && refRow.gbraid) || cf.cf_gbraid || "";
+  const wbraid = (refRow && refRow.wbraid) || cf.cf_wbraid || "";
+  return sendWhatsappAdsConversions(env, {
+    lead_id: leadId,
+    wpp_ref: ref,
+    gclid,
+    gbraid,
+    wbraid,
+    telefone: (card && (card.contact_phone || card.phone)) || "",
+    email: (card && (card.contact_email || card.email)) || "",
+    origem: "apply",
+  });
 }
 
 function metaCfGet(cf, keys) {
