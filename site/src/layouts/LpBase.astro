@@ -1,5 +1,6 @@
 ﻿---
-import "../styles/global.css";
+import globalCssUrl from "../styles/global.css?url";
+import lpAdsCssUrl from "../styles/lp-ads.css?url";
 import TrackingKit from "../components/TrackingKit.astro";
 import MetaPixel from "../components/MetaPixel.astro";
 import OaiqPixel from "../components/OaiqPixel.astro";
@@ -26,6 +27,9 @@ const {
   adsContaAntiga = false,
 } = Astro.props;
 
+/** Ads LPs: CSS enxuto (sem fonts Montserrat / chunks do site). Demais LPs: global. */
+const mainCssHref = abSnPerf ? lpAdsCssUrl : globalCssUrl;
+
 const h1Config = configCliente(h1Experimento);
 
 const desktopAnchor = headerAnchorDesktop || formAnchor;
@@ -43,6 +47,7 @@ const allSchemas = schemas;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="stylesheet" href={mainCssHref} />
     {h1Config && (
       <>
         <style is:inline>

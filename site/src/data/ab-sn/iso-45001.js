@@ -9,7 +9,7 @@ import {
   etapasBase,
 } from "./shared.js";
 
-const F = (id) => `https://framerusercontent.com/images/${id}`;
+const F = (id) => `/assets/lp-ads/${id}`;
 
 export default {
   slug: "iso-45001",

@@ -1,5 +1,5 @@
-/** Assets compartilhados das LPs Framer /ab-sn (CDN Framer). */
-const F = (id) => `https://framerusercontent.com/images/${id}`;
+/** Assets compartilhados das LPs Ads /ab-sn (espelho local; sem CDN Framer). */
+const F = (id) => `/assets/lp-ads/${id}`;
 
 export const imgs = {
   garantia: F("Ix4wag2m4vcvWhT9mXA5BwXVAQ.png"),

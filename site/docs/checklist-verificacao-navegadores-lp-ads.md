@@ -110,7 +110,7 @@ Todas as LPs Ads `/ab-sn/*` e `/ab/iso-9001-novembro-certificacao/` estão em As
 
 | Data | Quem | Navegador | Página | Resultado | Link Clarity / print |
 |------|------|-----------|--------|-----------|----------------------|
-| | | | | | |
+| 2026-12-02 | Auto (Playwright) | Chrome / Edge / Firefox / WebKit × desktop+mobile 390 | 9001, 45001, 27001, PBQP | 32/32 OK (Barlow, CSS, GTM, AW antiga+nova, form→obrigado, sem Framer) | cutover 9001 `2f97b62` |
 | | | | | | |
 
 ## Causas prováveis se “parecer quebrada”

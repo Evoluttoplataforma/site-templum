@@ -1,4 +1,4 @@
-const F = (id) => `https://framerusercontent.com/images/${id}`;
+const F = (id) => `/assets/lp-ads/${id}`;
 
 export default {
   slug: "iso-9001-novembro-certificacao",
