@@ -2045,7 +2045,7 @@ function buildWhatsappRefPatch(prevCf, row) {
   return patch;
 }
 
-/** Tag de horário da Norma: comercial (9h-18h Brasília, seg-sex) ou fora. Usa created_at do card. */
+/** Tag de horário da Norma: comercial (08:30–17:30 Brasília, seg-sex) ou fora. Usa created_at do card. */
 function sdrHorarioTagFromInstant(isoOrDate) {
   const d = isoOrDate ? new Date(isoOrDate) : new Date();
   const when = Number.isNaN(d.getTime()) ? new Date() : d;
@@ -2545,7 +2545,8 @@ async function handleMetaNativesApply(request, env) {
 
   let body = {};
   try { body = await request.json(); } catch (_) { body = {}; }
-  const leadId = extractLeadIdFromWebhook(body);
+  // Mesma defesa do whatsapp-ref-apply: lead_id na query sobrevive se o body vier literal.
+  const leadId = extractLeadIdFromWebhook(body, request.url);
   if (!leadId) return corsJson({ ok: false, error: "lead_id" }, 400);
 
   try {
@@ -3897,23 +3898,23 @@ function isSiteSdrBwLead(lead) {
   return false;
 }
 
-/** Segunda a sexta, 9h–18h (Brasília). 18:00 em diante = fora. */
+/** Segunda a sexta, 08:30–17:30 inclusive (Brasília). Alinhado à Norma Comercial. */
 function isBrasiliaHorarioComercial(date = new Date()) {
   const fmt = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Sao_Paulo",
     weekday: "short",
     hour: "numeric",
+    minute: "numeric",
     hour12: false,
   });
   const parts = Object.fromEntries(fmt.formatToParts(date).map((p) => [p.type, p.value]));
   const dow = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[parts.weekday];
-  const hour = Number(parts.hour);
   if (dow === 0 || dow === 6) return false;
-  if (hour < 9 || hour >= 18) return false;
-  return true;
+  const minutes = Number(parts.hour) * 60 + Number(parts.minute);
+  return minutes >= 8 * 60 + 30 && minutes <= 17 * 60 + 30;
 }
 
-/** Etiqueta de boas-vindas SDR do site: horário comercial (9h-18h, Brasília) ou fora. */
+/** Etiqueta de boas-vindas SDR do site: horário comercial (08:30–17:30, Brasília) ou fora. */
 function siteSdrBwTag(lead) {
   if (!isSiteSdrBwLead(lead)) return null;
   return isBrasiliaHorarioComercial() ? "SDR_HORARIO_COMERCIAL" : "SDR_FORA_HORARIO";
