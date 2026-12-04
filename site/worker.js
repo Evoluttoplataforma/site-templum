@@ -1670,7 +1670,8 @@ function inboundNormaTagsFromHints(pagina, produto) {
 
 /** Extrai código ref de texto do lead: (ref XXXXXX) ou Código de atendimento: XXXXXX. */
 function extractWhatsappRefFromText(text) {
-  const s = String(text || "");
+  // NFC: "Código" com ó composto vs o+combining às vezes quebra o [oó].
+  const s = String(text || "").normalize("NFC");
   if (!s.trim()) return "";
   const m =
     s.match(/\(\s*ref\s+([ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6})\s*\)/i) ||
@@ -2006,6 +2007,64 @@ async function lookupWhatsappRefRow(env, ref) {
   return rows[0];
 }
 
+/**
+ * Fallback seguro quando o webhook chega sem {message}: casa o lead a um único
+ * clique Google em site_whatsapp_refs na janela do created_at (±180s / +30s).
+ * Se houver 0 ou 2+ candidatos com clique real, não chuta.
+ */
+async function findUniqueRecentGoogleWhatsappRef(env, leadCreatedAt) {
+  const createdMs = Date.parse(String(leadCreatedAt || ""));
+  if (!Number.isFinite(createdMs)) return null;
+  const sbUrl = env.SUPABASE_URL || "https://yfpdrckyuxltvznqfqgh.supabase.co";
+  const sbKey = env.SUPABASE_SERVICE_KEY || env.SUPABASE_ANON_KEY;
+  if (!sbKey) return null;
+  const fromIso = new Date(createdMs - 180 * 1000).toISOString();
+  const toIso = new Date(createdMs + 30 * 1000).toISOString();
+  const url =
+    `${sbUrl}/rest/v1/site_whatsapp_refs` +
+    `?criado_em=gte.${encodeURIComponent(fromIso)}` +
+    `&criado_em=lte.${encodeURIComponent(toIso)}` +
+    `&select=ref,pagina,norma,utm_source,utm_medium,utm_campaign,utm_term,gclid,gbraid,wbraid,modo_teste,criado_em` +
+    `&order=criado_em.asc&limit=20`;
+  const r = await fetch(url, {
+    headers: { apikey: sbKey, authorization: "Bearer " + sbKey },
+  }).catch(() => null);
+  if (!r || !r.ok) return null;
+  const rows = await r.json().catch(() => null);
+  if (!Array.isArray(rows) || !rows.length) return null;
+
+  const candidates = [];
+  for (const row of rows) {
+    const ref = String(row.ref || "").trim().toUpperCase();
+    if (!WHATSAPP_REF_CODE.test(ref)) continue;
+    if (row.modo_teste) continue;
+    if (!temCliqueAdsReal(row.gclid, row.gbraid, row.wbraid)) continue;
+    candidates.push(row);
+  }
+  if (candidates.length !== 1) {
+    if (candidates.length > 1) {
+      console.error(
+        "[whatsapp-ref-apply] time_window_ambiguous",
+        candidates.map((c) => c.ref).join(","),
+      );
+    }
+    return null;
+  }
+
+  const only = candidates[0];
+  const ref = String(only.ref).trim().toUpperCase();
+  // Já enviado ao Ads = provavelmente já casado com outro lead.
+  const used = await fetch(
+    `${sbUrl}/rest/v1/gads_eventos?wpp_ref=eq.${encodeURIComponent(ref)}&select=id&limit=1`,
+    { headers: { apikey: sbKey, authorization: "Bearer " + sbKey } },
+  ).catch(() => null);
+  if (used && used.ok) {
+    const usedRows = await used.json().catch(() => []);
+    if (Array.isArray(usedRows) && usedRows.length) return null;
+  }
+  return ref;
+}
+
 function buildWhatsappRefPatch(prevCf, row) {
   const patch = {};
   // Sobrescreve placeholder (meta_lead_ads / direct) deixado pelo meta-natives
@@ -2114,6 +2173,15 @@ async function applyWhatsappRefToLead(env, leadId, opts) {
     else if (fromNotes) refSource = "notes";
   }
 
+  // Webhook sem mensagem: tenta o único clique Google na janela do created_at.
+  if (!WHATSAPP_REF_CODE.test(ref)) {
+    const fromWindow = await findUniqueRecentGoogleWhatsappRef(env, card.created_at);
+    if (fromWindow) {
+      ref = fromWindow;
+      refSource = "time_window";
+    }
+  }
+
   const result = {
     ok: true,
     ref: WHATSAPP_REF_CODE.test(ref) ? ref : undefined,
@@ -2150,6 +2218,15 @@ async function applyWhatsappRefToLead(env, leadId, opts) {
     }
   } else {
     result.utm_skipped = "no_ref";
+    result.warning = "wa_ref_missing";
+    result.needs_attention = true;
+    const src = String(card.source || "");
+    console.error(
+      "[whatsapp-ref-apply] wa_ref_missing",
+      "lead=" + leadId,
+      "source=" + src,
+      "created_at=" + String(card.created_at || ""),
+    );
   }
 
   const cfAfter = body.custom_fields || prev;
@@ -2172,7 +2249,7 @@ async function applyWhatsappRefToLead(env, leadId, opts) {
     card.pipeline_id === ORBIT_PIPELINE_ID &&
     isBlackFridayLandingHint(paginaHint, campaignHint);
 
-  const normaTags = inboundNormaTagsFromHints(paginaHint, produtoHint);
+  const normaTags = [...new Set(inboundNormaTagsFromHints(paginaHint, produtoHint))];
   if (normaTags.length) {
     body.tags = mergeLeadTags(body.tags || card.tags, normaTags);
     result.norma_tags = normaTags;
