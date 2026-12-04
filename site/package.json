@@ -6,7 +6,8 @@
   "description": "Site institucional Templum — Astro estático (substitui o Framer).",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/validate-mql-campaigns.mjs && astro build && node scripts/sitemap.mjs",
+    "build": "node scripts/validate-mql-campaigns.mjs && node scripts/convert-images-webp.mjs && astro build && node scripts/sitemap.mjs",
+    "images:webp": "node scripts/convert-images-webp.mjs",
     "deploy:prod": "npm run build && npx wrangler deploy",
     "preview": "astro preview",
     "check": "astro check"

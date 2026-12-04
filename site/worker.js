@@ -429,10 +429,46 @@ export default {
       return new Response(res.body, { status: 200, headers });
     }
 
+    // Imagens PNG/JPG: se existir .webp irmão e o browser aceitar WebP, serve WebP.
+    // Originais ficam no dist; crawlers sem Accept image/webp continuam no PNG/JPG.
+    // Se o .webp não existir ou falhar, cai no asset original (não quebra página).
+    if (request.method === "GET" || request.method === "HEAD") {
+      const webpRes = await tryServeWebpSibling(request, env);
+      if (webpRes) return webpRes;
+    }
+
     // tudo o mais = arquivos estáticos (Astro build em ./dist)
     return env.ASSETS.fetch(request);
   },
 };
+
+/** Content negotiation segura: só troca formato se o .webp existir no ASSETS. */
+async function tryServeWebpSibling(request, env) {
+  try {
+    const url = new URL(request.url);
+    if (!/\.(png|jpe?g)$/i.test(url.pathname)) return null;
+    const accept = request.headers.get("accept") || "";
+    if (!/\bimage\/webp\b/i.test(accept)) return null;
+
+    const webpUrl = new URL(request.url);
+    webpUrl.pathname = url.pathname.replace(/\.(png|jpe?g)$/i, ".webp");
+    const webpReq = new Request(webpUrl.toString(), {
+      method: request.method,
+      headers: request.headers,
+      redirect: "manual",
+    });
+    const res = await env.ASSETS.fetch(webpReq);
+    if (!res || res.status !== 200) return null;
+
+    const headers = new Headers(res.headers);
+    headers.set("content-type", "image/webp");
+    const vary = headers.get("vary");
+    headers.set("vary", vary && !/\bAccept\b/i.test(vary) ? `${vary}, Accept` : "Accept");
+    return new Response(res.body, { status: 200, headers });
+  } catch (_) {
+    return null;
+  }
+}
 
 async function handleZoomShortLink(code, method, env, ctx) {
   if (method !== "GET" && method !== "HEAD") {
