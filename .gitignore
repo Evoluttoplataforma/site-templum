@@ -46,3 +46,61 @@ orbit - olivia agentes de ia/
 certificacaoiso/
 blog-certificacaoiso/
 cms-blog-templum-certificacaoiso/
+
+# Trabalho temporário e resgates (14/12/2026). Podem ter dados de leads: não versionar.
+tmp/
+/tmp-*
+.tmp-*/
+_rescue-*/
+site/.tmp-*
+site/.tmp-*/
+site/.wrangler/
+site/_norma-*
+site/preview-*/
+site/drafts/
+*.bak-*
+site/worker.js.bak*
+
+# Scripts operacionais de uma vez só (Norma, CRM, Zoom, e-mails). Rodam contra
+# sistemas com dados de leads e o repositório é público. Ficam só no computador.
+# Script novo que faça parte do build: use git add -f.
+scripts/_*
+site/scripts/_*
+site/scripts/*.json
+site/scripts/*.txt
+site/scripts/*.b64
+site/scripts/*.html
+site/scripts/*.py
+site/scripts/apply-*
+site/scripts/patch-*
+site/scripts/build-*
+site/scripts/backfill-*
+site/scripts/compare-*
+site/scripts/count-*
+site/scripts/dump-*
+site/scripts/fetch-*
+site/scripts/mcp-*
+site/scripts/mq26-*
+site/scripts/norma-*
+site/scripts/nova-era-*
+site/scripts/orbit-mcp-*
+site/scripts/os-*
+site/scripts/publish-*
+site/scripts/push-*
+site/scripts/run-*
+site/scripts/save-*
+site/scripts/restore-*
+site/scripts/inject-*
+
+# Raiz: rascunhos de e-mail, planilhas com dados de alunos/leads, playbook comercial,
+# investigações e configuração local de agentes. Ficam só no computador.
+/_*
+/email-*.html
+/mq26-*.html
+/*.docx
+/*.sql
+/investigacao-*.md
+/skills-lock.json
+.agents/
+.impeccable/
+.cursor/plans/
