@@ -51,11 +51,11 @@ export const passosComuns = [
     d: "Nunca delegamos para você o que deve ser feito por nós. Elaboramos os documentos necessários para sua implementação da forma mais útil para seu negócio.",
   },
   {
-    t: "Chekpoints e Ritmo",
-    d: "Você dita o ritmo da sua implementação e passa por Checkpoints de verificação obrigatório do consultor. Assim garantimos um método a prova de falhas!",
+    t: "Checkpoints e ritmo",
+    d: "Você dita o ritmo da sua implementação e passa por checkpoints de verificação obrigatórios do consultor. Assim garantimos um método a prova de falhas!",
   },
   {
-    t: "Especialista te Ajudam Sempre que Precisar",
+    t: "Especialistas ajudam você sempre que precisar",
     d: "Todos os dias em horário comercial você poderá tirar dúvidas com seu consultor em tempo real.",
   },
   {

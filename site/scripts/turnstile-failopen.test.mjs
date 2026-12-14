@@ -67,7 +67,7 @@ function metaCalls() {
 
 const base = {
   nome: "Ana Teste",
-  email: "ana.failopen@example.com",
+  email: "ana.failopen@mail.invalid",
   telefone: "11999990000",
   empresa: "Teste",
   norma: "ISO 9001",
@@ -101,7 +101,7 @@ const base = {
   const c = ctx();
   const res = await handleLead(leadRequest({
     ...base,
-    email: "cedo@example.com",
+    email: "cedo@mail.invalid",
     turnstile_token: "",
     turnstile_status: "timeout",
     form_age_ms: 1000,
@@ -117,7 +117,7 @@ const base = {
   const c = ctx();
   const res = await handleLead(leadRequest({
     ...base,
-    email: "bot@example.com",
+    email: "bot@mail.invalid",
     turnstile_token: "token-ok",
     form_age_ms: 9000,
     website: "http://spam.example",
@@ -134,7 +134,7 @@ const base = {
   const c = ctx();
   const res = await handleLead(leadRequest({
     ...base,
-    email: "ok@example.com",
+    email: "ok@mail.invalid",
     turnstile_token: "token-ok",
     turnstile_status: "ok",
     form_age_ms: 9000,
@@ -153,7 +153,7 @@ const base = {
   const c = ctx();
   const res = await handleLead(leadRequest({
     ...base,
-    email: "recusa@example.com",
+    email: "recusa@mail.invalid",
     turnstile_token: "",
     turnstile_status: "erro_600010",
     form_age_ms: 8000,
@@ -169,7 +169,7 @@ const base = {
   const c = ctx();
   const res = await handleLead(leadRequest({
     ...base,
-    email: "dominio@example.com",
+    email: "dominio@mail.invalid",
     turnstile_token: "",
     turnstile_status: "erro_110200",
     form_age_ms: 8000,
@@ -185,7 +185,7 @@ const base = {
   const c = ctx();
   const res = await handleLead(leadRequest({
     ...base,
-    email: "widget@example.com",
+    email: "widget@mail.invalid",
     turnstile_token: "",
     turnstile_status: "erro_200100",
     form_age_ms: 8000,
@@ -200,7 +200,7 @@ const base = {
   const c = ctx();
   const res = await handleLead(leadRequest({
     ...base,
-    email: "outro@example.com",
+    email: "outro@mail.invalid",
     turnstile_token: "",
     turnstile_status: "erro_300010",
     form_age_ms: 8000,
@@ -217,7 +217,7 @@ const base = {
   const estrito = Object.assign({}, env, { TURNSTILE_ESTRITO: "1" });
   const res = await handleLead(leadRequest({
     ...base,
-    email: "estrito@example.com",
+    email: "estrito@mail.invalid",
     turnstile_token: "",
     turnstile_status: "timeout",
     form_age_ms: 8000,
@@ -230,11 +230,11 @@ const base = {
 
 {
   calls.length = 0;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 20; i++) {
     const c = ctx();
     const res = await handleLead(leadRequest({
       ...base,
-      email: "rajada" + i + "@example.com",
+      email: "rajada" + i + "@mail.invalid",
       turnstile_token: "token-ok",
       form_age_ms: 9000,
     }, "9.9.9.9"), env, c);
@@ -243,13 +243,62 @@ const base = {
   }
   const blocked = await handleLead(leadRequest({
     ...base,
-    email: "rajada6@example.com",
+    email: "rajada21@mail.invalid",
     turnstile_token: "token-ok",
     form_age_ms: 9000,
   }, "9.9.9.9"), env, ctx());
   const json = await blocked.json();
   assert.equal(blocked.status, 429);
   assert.equal(json.error, "rate_limit");
+}
+
+{
+  calls.length = 0;
+  const c = ctx();
+  const res = await handleLead(leadRequest({
+    ...base,
+    email: "qa-arx-9051-nome-sqli@example.com",
+    nome: "QA' OR '1'='1",
+    turnstile_token: "token-ok",
+    form_age_ms: 9000,
+  }, "8.8.8.8"), env, c);
+  const json = await res.json();
+  assert.equal(res.status, 422);
+  assert.equal(json.error, "invalid_email");
+  assert.equal(savedBodies().length, 0);
+}
+
+{
+  calls.length = 0;
+  const c = ctx();
+  const res = await handleLead(leadRequest({
+    ...base,
+    email: "pessoa.real@empresa.com.br",
+    nome: "{{7*7}}",
+    turnstile_token: "token-ok",
+    form_age_ms: 9000,
+  }, "8.8.8.9"), env, c);
+  const json = await res.json();
+  assert.equal(res.status, 422);
+  assert.equal(json.error, "invalid_email");
+  assert.equal(savedBodies().length, 0);
+}
+
+{
+  calls.length = 0;
+  const c = ctx();
+  const res = await handleLead(leadRequest({
+    ...base,
+    email: "maria.silva@empresa.com.br",
+    nome: "Maria Silva",
+    empresa: "Silva & Filhos LTDA",
+    turnstile_token: "token-ok",
+    form_age_ms: 9000,
+  }, "8.8.8.10"), env, c);
+  const json = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(json.ok, true);
+  assert.equal(savedBodies().length, 1);
 }
 
 console.log("turnstile fail-open ok");

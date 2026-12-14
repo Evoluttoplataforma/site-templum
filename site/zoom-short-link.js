@@ -12,14 +12,32 @@ const MQ_VISIT_TAGS = {
   "2026-11-05": "MQ26_D3_ENTROU",
 };
 
-export function mqAttendanceTag(now = new Date()) {
-  const day = new Intl.DateTimeFormat("en-CA", {
+function spDay(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(now);
-  return MQ_VISIT_TAGS[day] || "";
+}
+
+function leadHasTag(lead, want) {
+  const names = (lead && lead.tags) || [];
+  const target = String(want || "").toLowerCase();
+  return names.some((item) => {
+    const name = String(typeof item === "string" ? item : item && item.name || "").trim().toLowerCase();
+    return name === target;
+  });
+}
+
+/** Etiqueta de presença ao abrir /z/{id}. MQ26 por dia; PQTA 09/12 se o card tiver PQTA27_ENCONTRO_0912. */
+export function mqAttendanceTag(now = new Date(), lead = null) {
+  const day = spDay(now);
+  if (MQ_VISIT_TAGS[day]) return MQ_VISIT_TAGS[day];
+  if (day === "2026-12-09" && leadHasTag(lead, "PQTA27_ENCONTRO_0912")) {
+    return "PQTA27_EVT0912_ENTROU";
+  }
+  return "";
 }
 
 export function zoomJoinTarget(raw) {

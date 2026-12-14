@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Certificados emitidos | Mês da Qualidade 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy:#222831; --orange:#FF5925; --cream:#FFFAEB; --ink:#18191B; --muted:#5A5249; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: Montserrat, system-ui, sans-serif; background: var(--cream); color: var(--ink); }
+    main { max-width: 440px; margin: 0 auto; padding: 18vh 20px; }
+    .card { background: #fff; border-radius: 24px; padding: 28px; box-shadow: 0 18px 40px -28px rgba(79,37,27,.45); }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; letter-spacing: -.03em; }
+    p { margin: 0; color: var(--muted); }
+    label { display: block; margin: 18px 0 8px; font-size: 13px; font-weight: 700; }
+    input { width: 100%; min-height: 48px; border: 1.5px solid rgba(79,37,27,.16); border-radius: 12px; padding: 0 14px; font: inherit; background: var(--cream); }
+    button { margin-top: 14px; border: 0; border-radius: 999px; background: var(--orange); color: var(--navy); font: inherit; font-weight: 800; min-height: 48px; padding: 0 18px; cursor: pointer; }
+    .err { color: #9b1c1c; min-height: 1.2em; margin-top: 10px; font-size: 14px; }
+    .num { margin: 18px 0 6px; font-size: 4.5rem; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card" id="gate">
+      <h1>Certificados emitidos</h1>
+      <p>Senha interna da equipe. O número sobe quando alguém termina a pesquisa e recebe o certificado.</p>
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password">
+      <div><button id="entrar" type="button">Ver o número</button></div>
+      <p class="err" id="erro"></p>
+    </section>
+    <section class="card" id="painel" hidden>
+      <p>Mês da Qualidade 2026</p>
+      <p class="num" id="num">0</p>
+      <h1>certificados emitidos</h1>
+      <p id="quando"></p>
+      <div><button id="atualizar" type="button">Atualizar</button></div>
+    </section>
+  </main>
+  <script>
+    var senha = sessionStorage.getItem("mq26_emitidos") || "";
+    function mostrar(n) {
+      document.getElementById("gate").hidden = true;
+      document.getElementById("painel").hidden = false;
+      document.getElementById("num").textContent = String(n);
+      document.getElementById("quando").textContent = "Atualizado agora. Os testes de antes do disparo não entram.";
+    }
+    async function buscar() {
+      var res = await fetch("/api/pesquisa-mq?token=" + encodeURIComponent(senha));
+      var json = await res.json().catch(function () { return {}; });
+      if (!res.ok || !json.ok) throw new Error("senha");
+      mostrar(json.emitidos || 0);
+    }
+    document.getElementById("entrar").addEventListener("click", function () {
+      senha = document.getElementById("senha").value;
+      document.getElementById("erro").textContent = "";
+      buscar().then(function () { sessionStorage.setItem("mq26_emitidos", senha); }).catch(function () {
+        document.getElementById("erro").textContent = "Senha incorreta.";
+      });
+    });
+    document.getElementById("atualizar").addEventListener("click", function () {
+      buscar().catch(function () { location.reload(); });
+    });
+    if (senha) buscar().catch(function () { sessionStorage.removeItem("mq26_emitidos"); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pesquisa Live Gestão Financeira</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --ink:#1c2430; --muted:#6b7280; --line:#e7e9ee; --orange:#ff5925; --bg:#f3f4f6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width:680px; margin:0 auto; padding:28px 16px 48px; }
+  .brand { text-align:center; font-weight:700; font-size:22px; letter-spacing:-0.02em; margin:8px 0 22px; }
+  .brand span { color:var(--orange); }
+  .intro h1 { margin:0 0 6px; font-size:20px; line-height:1.3; }
+  .intro p { margin:0 0 18px; color:var(--muted); font-size:14px; line-height:1.45; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 1px 2px rgba(16,24,40,.04); padding:18px 18px 8px; margin:0 0 12px; }
+  .q { margin:0; font-size:15px; line-height:1.4; }
+  .req { color:var(--orange); margin-left:2px; }
+  .hint { margin:6px 0 4px; color:var(--muted); font-size:13px; }
+  .opt { display:flex; align-items:flex-start; gap:10px; margin:0 -18px; padding:11px 18px; border-top:1px solid var(--line); font-size:14.5px; line-height:1.4; cursor:pointer; }
+  .card .opt:first-of-type { margin-top:12px; }
+  .opt input { margin-top:2px; accent-color:var(--orange); width:16px; height:16px; flex:none; }
+  textarea, .email-input { width:100%; margin-top:12px; font:inherit; font-size:14.5px; padding:12px; border:1px solid var(--line); border-radius:8px; }
+  textarea { min-height:96px; resize:vertical; }
+  textarea:focus, .email-input:focus, .opt input:focus-visible { outline:2px solid rgba(255,89,37,.35); outline-offset:2px; }
+  .email-input { margin-bottom:10px; }
+  .count { margin:6px 0 10px; text-align:right; color:#9aa3af; font-size:12px; }
+  .actions { display:flex; justify-content:flex-end; margin-top:8px; }
+  button { background:var(--orange); color:#fff; border:0; border-radius:8px; padding:10px 16px; font:inherit; font-size:14px; font-weight:650; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .err { color:#9b1c1c; font-size:14px; min-height:1.2em; margin:8px 0; }
+  .ok, .missing { background:#fff; border:1px solid var(--line); border-radius:12px; padding:28px 22px; }
+  .ok h1 { margin:0 0 8px; font-size:22px; }
+  .ok p, .missing { color:var(--muted); line-height:1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Templum<span>!</span></div>
+  <div class="intro">
+    <h1>Pesquisa Live Gestão Financeira</h1>
+    <p>Antes da live, conta pra gente como está a gestão financeira na sua empresa. A pesquisa leva cerca de 2 minutos e vai nos ajudar a entender melhor os desafios de vocês e preparar um conteúdo ainda mais relevante para a live.</p>
+  </div>
+  <p class="missing" id="missing" hidden>Este link precisa vir do e-mail de confirmação. Abra o botão daquele e-mail de novo.</p>
+  <form id="form">
+    <section class="card" id="email-card" hidden>
+      <h2 class="q">Qual e-mail você usou na inscrição?<span class="req">*</span></h2>
+      <p class="hint">O mesmo do cadastro da live.</p>
+      <input class="email-input" id="email-inscricao" name="email_inscricao" type="email" autocomplete="email" inputmode="email" placeholder="voce@empresa.com">
+    </section>
+    <section class="card">
+      <h2 class="q">1. Você já conhece o Templum OS?<span class="req">*</span></h2>
+      <label class="opt"><input type="radio" name="cf_gf_conhece_templum_os" value="Sim, já uso ou estou testando" required> Sim, já uso ou estou testando</label>
+      <label class="opt"><input type="radio" name="cf_gf_conhece_templum_os" value="Sim, conheço e me interessa"> Sim, conheço e me interessa</label>
+      <label class="opt"><input type="radio" name="cf_gf_conhece_templum_os" value="Ouvi falar, mas não sei bem o que faz"> Ouvi falar, mas não sei bem o que faz</label>
+      <label class="opt"><input type="radio" name="cf_gf_conhece_templum_os" value="É a primeira vez que ouço falar"> É a primeira vez que ouço falar</label>
+      <label class="opt"><input type="radio" name="cf_gf_conhece_templum_os" value="Conheço, mas não é o que precisamos agora"> Conheço, mas não é o que precisamos agora</label>
+    </section>
+    <section class="card">
+      <h2 class="q">2. Como a empresa controla as informações financeiras hoje?<span class="req">*</span></h2>
+      <label class="opt"><input type="radio" name="cf_gf_controle_financeiro" value="Tudo em planilhas, de forma desorganizada" required> Tudo em planilhas, de forma desorganizada</label>
+      <label class="opt"><input type="radio" name="cf_gf_controle_financeiro" value="Planilhas e alguns dados em sistemas separados"> Planilhas e alguns dados em sistemas separados</label>
+      <label class="opt"><input type="radio" name="cf_gf_controle_financeiro" value="Sistema financeiro, mas sem integração com a operação"> Sistema financeiro, mas sem integração com a operação</label>
+      <label class="opt"><input type="radio" name="cf_gf_controle_financeiro" value="Sistema integrado, mas lento ou desatualizado"> Sistema integrado, mas lento ou desatualizado</label>
+      <label class="opt"><input type="radio" name="cf_gf_controle_financeiro" value="Já usamos Templum OS ou solução parecida"> Já usamos Templum OS ou solução parecida</label>
+      <label class="opt"><input type="radio" name="cf_gf_controle_financeiro" value="Não queremos mexer nisso agora"> Não queremos mexer nisso agora</label>
+    </section>
+    <section class="card">
+      <h2 class="q">3. Hoje, o que mais te atrapalha quando olha para os números da empresa?<span class="req">*</span></h2>
+      <p class="hint">Pode marcar mais de uma.</p>
+      <label class="opt"><input type="checkbox" name="cf_gf_atrapalha_numeros" value="Não consigo ver a situação financeira em tempo real"> Não consigo ver a situação financeira em tempo real</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_atrapalha_numeros" value="Cada pessoa tem uma versão dos números"> Cada pessoa tem uma versão dos números</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_atrapalha_numeros" value="Demoro mais de 10 dias para saber como foi o mês"> Demoro mais de 10 dias para saber como foi o mês</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_atrapalha_numeros" value="Não consigo calcular a margem real por produto ou serviço"> Não consigo calcular a margem real por produto ou serviço</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_atrapalha_numeros" value="Preciso estruturar processos primeiro; depois penso em ferramenta"> Preciso estruturar processos primeiro; depois penso em ferramenta</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_atrapalha_numeros" value="Não vejo isso como urgente agora"> Não vejo isso como urgente agora</label>
+    </section>
+    <section class="card">
+      <h2 class="q">4. O que você mais quer sair sabendo depois da live?<span class="req">*</span></h2>
+      <p class="hint">Pode marcar mais de uma.</p>
+      <label class="opt"><input type="checkbox" name="cf_gf_quer_sair_sabendo" value="Como visualizar minha situação financeira em tempo real"> Como visualizar minha situação financeira em tempo real</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_quer_sair_sabendo" value="Como organizar os dados em uma única fonte de verdade"> Como organizar os dados em uma única fonte de verdade</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_quer_sair_sabendo" value="Como calcular a margem real dos meus produtos ou serviços"> Como calcular a margem real dos meus produtos ou serviços</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_quer_sair_sabendo" value="Como usar números para tomar melhores decisões"> Como usar números para tomar melhores decisões</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_quer_sair_sabendo" value="Conhecer ferramentas que resolvem esse tipo de problema"> Conhecer ferramentas que resolvem esse tipo de problema</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_quer_sair_sabendo" value="Entender se a empresa está realmente lucrando"> Entender se a empresa está realmente lucrando</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_quer_sair_sabendo" value="Ver como outras empresas lidam com isso"> Ver como outras empresas lidam com isso</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_quer_sair_sabendo" value="Ainda não sei; quero descobrir assistindo"> Ainda não sei; quero descobrir assistindo</label>
+    </section>
+    <section class="card">
+      <h2 class="q">5. Se pudesse resolver uma coisa nos próximos meses, qual seria a prioridade?<span class="req">*</span></h2>
+      <label class="opt"><input type="radio" name="cf_gf_prioridade_meses" value="Ter visão financeira e operação no mesmo lugar" required> Ter visão financeira e operação no mesmo lugar</label>
+      <label class="opt"><input type="radio" name="cf_gf_prioridade_meses" value="Organizar processos e gestão (certificação/consultoria)"> Organizar processos e gestão (certificação/consultoria)</label>
+      <label class="opt"><input type="radio" name="cf_gf_prioridade_meses" value="Os dois: processo e plataforma juntos"> Os dois: processo e plataforma juntos</label>
+      <label class="opt"><input type="radio" name="cf_gf_prioridade_meses" value="Só entender melhor; ainda sem projeto definido"> Só entender melhor; ainda sem projeto definido</label>
+    </section>
+    <section class="card">
+      <h2 class="q">6. Qual faixa descreve melhor a receita anual da empresa?<span class="req">*</span></h2>
+      <label class="opt"><input type="radio" name="cf_gf_faixa_receita" value="Até R$ 500 mil por ano" required> Até R$ 500 mil por ano</label>
+      <label class="opt"><input type="radio" name="cf_gf_faixa_receita" value="R$ 500 mil a R$ 2 milhões"> R$ 500 mil a R$ 2 milhões</label>
+      <label class="opt"><input type="radio" name="cf_gf_faixa_receita" value="R$ 2 milhões a R$ 5 milhões"> R$ 2 milhões a R$ 5 milhões</label>
+      <label class="opt"><input type="radio" name="cf_gf_faixa_receita" value="R$ 5 milhões a R$ 20 milhões"> R$ 5 milhões a R$ 20 milhões</label>
+      <label class="opt"><input type="radio" name="cf_gf_faixa_receita" value="Acima de R$ 20 milhões"> Acima de R$ 20 milhões</label>
+      <label class="opt"><input type="radio" name="cf_gf_faixa_receita" value="Prefiro não informar"> Prefiro não informar</label>
+    </section>
+    <section class="card">
+      <h2 class="q">7. Nos próximos 12 meses, a empresa costuma investir em ferramenta ou consultoria para gestão?<span class="req">*</span></h2>
+      <label class="opt"><input type="radio" name="cf_gf_investe_ferramenta" value="Sim, já temos verba reservada ou aprovada" required> Sim, já temos verba reservada ou aprovada</label>
+      <label class="opt"><input type="radio" name="cf_gf_investe_ferramenta" value="Sim, mas ainda precisamos aprovar internamente"> Sim, mas ainda precisamos aprovar internamente</label>
+      <label class="opt"><input type="radio" name="cf_gf_investe_ferramenta" value="Talvez, depende do que virmos na live"> Talvez, depende do que virmos na live</label>
+      <label class="opt"><input type="radio" name="cf_gf_investe_ferramenta" value="Não, no momento é só estudo"> Não, no momento é só estudo</label>
+      <label class="opt"><input type="radio" name="cf_gf_investe_ferramenta" value="Não sei / prefiro não responder"> Não sei / prefiro não responder</label>
+    </section>
+    <section class="card">
+      <h2 class="q">8. Quando você gostaria de ter uma solução funcionando na prática?<span class="req">*</span></h2>
+      <p class="hint">Pode marcar mais de uma.</p>
+      <label class="opt"><input type="checkbox" name="cf_gf_quando_solucao" value="Urgente: nos próximos 30 dias"> Urgente: nos próximos 30 dias</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_quando_solucao" value="Importante: até o final de outubro de 2026"> Importante: até o final de outubro de 2026</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_quando_solucao" value="Importante: até o final de 2026"> Importante: até o final de 2026</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_quando_solucao" value="Estou explorando, sem urgência imediata"> Estou explorando, sem urgência imediata</label>
+      <label class="opt"><input type="checkbox" name="cf_gf_quando_solucao" value="Não sei ainda; depende do que eu ver na live"> Não sei ainda; depende do que eu ver na live</label>
+    </section>
+    <section class="card">
+      <h2 class="q">9. Gostaria de adicionar algum comentário ou sugestão do que mais gostaria de ver na live de Gestão Financeira?</h2>
+      <textarea name="cf_gf_comentario_live" maxlength="2000" placeholder="Seja sincero..."></textarea>
+      <p class="count" id="count">0/2000</p>
+    </section>
+    <p class="err" id="err"></p>
+    <div class="actions"><button type="submit" id="send">Enviar respostas</button></div>
+  </form>
+  <div class="ok" id="thanks" hidden>
+    <h1>Respostas recebidas!</h1>
+    <p>Suas respostas foram salvas com sucesso e vão nos ajudar a preparar a live. Nos vemos dia 20/10, às 16h!</p>
+  </div>
+</div>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var leadId = (params.get("lead_id") || "").trim();
+  var origem = (params.get("origem") || "").trim().toLowerCase();
+  var validLead = /^[0-9a-f-]{36}$/i.test(leadId);
+  var groupMode = !validLead && origem === "grupo";
+  var form = document.getElementById("form");
+  var missing = document.getElementById("missing");
+  var intro = document.querySelector(".intro");
+  var emailCard = document.getElementById("email-card");
+  var emailInput = document.getElementById("email-inscricao");
+  var box = form.querySelector("textarea");
+  var count = document.getElementById("count");
+  if (box && count) {
+    box.addEventListener("input", function () {
+      count.textContent = box.value.length + "/2000";
+    });
+  }
+  if (!validLead && !groupMode) {
+    form.hidden = true;
+    if (intro) intro.hidden = true;
+    missing.hidden = false;
+    return;
+  }
+  if (groupMode && emailCard && emailInput) {
+    emailCard.hidden = false;
+    emailInput.required = true;
+  }
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var err = document.getElementById("err");
+    var btn = document.getElementById("send");
+    err.textContent = "";
+    var data = new FormData(form);
+    var answers = {};
+    ["cf_gf_conhece_templum_os","cf_gf_controle_financeiro","cf_gf_prioridade_meses","cf_gf_faixa_receita","cf_gf_investe_ferramenta","cf_gf_comentario_live"].forEach(function (k) {
+      var v = (data.get(k) || "").toString().trim();
+      if (v) answers[k] = v;
+    });
+    ["cf_gf_atrapalha_numeros","cf_gf_quer_sair_sabendo","cf_gf_quando_solucao"].forEach(function (k) {
+      var list = data.getAll(k).map(function (v) { return String(v).trim(); }).filter(Boolean);
+      if (list.length) answers[k] = list;
+    });
+    if (!answers.cf_gf_atrapalha_numeros || !answers.cf_gf_quer_sair_sabendo || !answers.cf_gf_quando_solucao) {
+      err.textContent = "Marque pelo menos uma opção nas perguntas de múltipla escolha.";
+      return;
+    }
+    var payload = { answers: answers };
+    if (validLead) payload.lead_id = leadId;
+    else {
+      var email = (emailInput && emailInput.value || "").trim();
+      if (!email || email.indexOf("@") < 1) {
+        err.textContent = "Informe o e-mail usado na inscrição da live.";
+        return;
+      }
+      payload.origem = "grupo";
+      payload.email = email;
+    }
+    btn.disabled = true;
+    fetch("/api/pesquisa-gf", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) { return res.json().then(function (j) { return { ok: res.ok && j.ok, j: j }; }); })
+      .then(function (out) {
+        if (!out.ok) throw new Error((out.j && out.j.error) || "falha");
+        form.hidden = true;
+        if (intro) intro.hidden = true;
+        if (emailCard) emailCard.hidden = true;
+        document.getElementById("thanks").hidden = false;
+      })
+      .catch(function (e) {
+        var code = e && e.message;
+        err.textContent = code === "email_not_found"
+          ? "Não achei este e-mail na inscrição da live. Use o mesmo e-mail do cadastro."
+          : "Não foi possível gravar agora. Tente de novo em instantes.";
+        btn.disabled = false;
+      });
+  });
+})();
+</script>
+</body>
+</html>

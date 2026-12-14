@@ -120,7 +120,7 @@ export default {
     'Facilitamos a transmissão do conhecimento para você certificar na <strong>ISO</strong>. Veja os <span class="ab-accent">7 passos de como implementamos as normas ISO.</span>',
   passos: passosComuns.map((p, i) => ({ ...p, icon: passoIcons[i] })),
   caseVideo: null,
-  porQueTitleHtml: "Por que as empresas <strong>escolhem</strong> a Templum..",
+  porQueTitleHtml: "Por que as empresas <strong>escolhem</strong> a Templum",
   porQueSub: "Segurança, experiência e garantia contratual.",
   porQue: [
     "Experiência comprovada: mais de 30 anos atuando exclusivamente com sistemas de gestão ISO.",

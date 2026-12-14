@@ -26,6 +26,7 @@ const {
   whatsappNorma = "", // nome gravado no rastreio; se vazio, usa `norma`
   whatsappLinha = "", // 1ª linha da mensagem; se vazio, monta com o nome da norma
   whatsappFixo = false, // true → um botão fixo no rodapé do celular (uma vez por página)
+  empresaObrigatoria = false, // true → exige empresa (teste gate form antes do WA)
 } = Astro.props;
 const mostraWpp = Boolean(whatsapp) && WHATSAPP_LP_ENABLED && Boolean(WHATSAPP_LP_NUMBER);
 const wppNorma = String(whatsappNorma || norma || "").replace(/\s+/g, " ").trim();
@@ -105,11 +106,11 @@ const empresaPlaceholder = labelEmpresa === "Empresa" ? "Ex: Nome da sua empresa
 
     <div class="lead-more" data-lead-more hidden={colapsavel || undefined}>
       {parQualif && (
-        <div class="field"><label>{labelEmpresa}</label><input class="input" name="empresa" placeholder={empresaPlaceholder} /></div>
+        <div class="field"><label>{labelEmpresa}</label><input class="input" name="empresa" placeholder={empresaPlaceholder} required={empresaObrigatoria || undefined} /></div>
       )}
       <div class={camposLinha2 === 1 ? "form-row form-row--solo" : "form-row"}>
         {!parQualif && (
-          <div class="field"><label>{labelEmpresa}</label><input class="input" name="empresa" placeholder={empresaPlaceholder} /></div>
+          <div class="field"><label>{labelEmpresa}</label><input class="input" name="empresa" placeholder={empresaPlaceholder} required={empresaObrigatoria || undefined} /></div>
         )}
         {mostraFunc && (
           <div class="field">

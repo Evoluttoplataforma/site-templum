@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faça a qualidade impulsionar o desempenho | Mês da Qualidade 2026</title>
+<meta name="description" content="Imersão prática e gratuita de 3 a 6 de novembro, às 16h. Trabalhe com dados reais da sua empresa e construa uma visão de desempenho para apresentar à alta direção.">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://templum.com.br/mes-da-qualidade-2026-v1/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#222831;
+    --navy-2:#2C333E;
+    --navy-line:rgba(253,164,125,.22);
+    --orange:#FF5925;
+    --orange-dark:#AF4022;
+    --orange-light:#FDA47D;
+    --peach:#FDD88C;
+    --brown:#4F251B;
+    --cream:#FFFAEB;
+    --cream-2:#FFF4DD;
+    --ink:#18191B;
+    --muted:#5A5249;
+    --muted-dark:#C4CAD3;
+    --line-light:rgba(79,37,27,.16);
+    --radius:16px;
+    --shadow-warm:0 40px 80px -36px rgba(79,37,27,.42), 0 12px 28px -18px rgba(79,37,27,.28);
+    --shadow-dark:0 40px 80px -30px rgba(0,0,0,.6);
+    --ease:cubic-bezier(.16,1,.3,1);
+    --gutter:16px;
+    --max:1180px;
+  }
+  @media (min-width:768px){ :root{ --gutter:40px; } }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scrollbar-color:var(--orange-dark) var(--cream-2); overflow-x:hidden}
+  body{
+    margin:0;
+    font-family:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:17px; line-height:1.65; color:var(--ink);
+    background:var(--cream);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--orange); color:var(--navy)}
+  img,svg{display:block; max-width:100%}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--orange); outline-offset:3px; border-radius:6px}
+  h1,h2,h3{margin:0; font-weight:800; letter-spacing:-0.03em; text-wrap:balance; line-height:1.12}
+  p{margin:0}
+  .wrap{width:100%; max-width:var(--max); margin-inline:auto; padding-inline:var(--gutter)}
+  .sec{padding-block:clamp(72px,11vw,140px); position:relative}
+  .sec--navy{background:var(--navy); color:var(--cream)}
+  .sec--cream{background:var(--cream)}
+  .sec--cream2{background:var(--cream-2)}
+  .sec--navy p{color:var(--muted-dark)}
+  .sec--cream p, .sec--cream2 p{color:var(--muted)}
+  .h2{font-size:clamp(1.8rem,3.4vw,2.7rem); margin-bottom:22px}
+  .h2 .dot{color:var(--orange)}
+  .sec--navy .h2{color:var(--cream)}
+  .lead{font-size:clamp(1.05rem,1.4vw,1.2rem); line-height:1.6; max-width:58ch}
+  .prose{display:grid; gap:16px; max-width:62ch}
+  .prose p{margin:0}
+  .callout{margin-top:28px; font-size:clamp(1.2rem,2vw,1.5rem); font-weight:800; letter-spacing:-0.02em; line-height:1.25; color:var(--navy); max-width:28ch}
+  .sec--navy .callout{color:var(--cream)}
+  .fine{margin-top:28px; font-size:14.5px; color:var(--muted); max-width:62ch}
+  .pill{
+    display:inline-flex; flex-wrap:wrap; align-items:center; gap:10px 12px;
+    font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+    padding:9px 16px; border-radius:999px;
+  }
+  .pill--dark{background:rgba(255,89,37,.12); color:var(--orange-light); box-shadow:inset 0 0 0 1px var(--navy-line)}
+  .pill--light{background:var(--cream); color:var(--orange-dark); box-shadow:inset 0 0 0 1px var(--line-light)}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:12px;
+    font:inherit; font-weight:800; font-size:15px; letter-spacing:.02em;
+    color:var(--navy); background:var(--orange);
+    padding:18px 30px; border-radius:999px; border:0; cursor:pointer; text-decoration:none;
+    box-shadow:0 18px 32px -18px rgba(24,25,27,.55);
+    transition:transform .3s var(--ease), box-shadow .3s var(--ease), background .3s var(--ease);
+  }
+  .btn:hover{transform:translateY(-2px); background:#ff6d3d; box-shadow:0 24px 40px -18px rgba(24,25,27,.6)}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .btn svg{transition:transform .3s var(--ease)}
+  .btn:hover svg{transform:translateX(4px)}
+  .btn--block{width:100%}
+  .btn--sm{font-size:13px; padding:11px 20px; box-shadow:none}
+  .btn--sm:hover{box-shadow:none}
+  .top{position:absolute; inset:0 0 auto 0; z-index:10; padding-block:22px}
+  .top .wrap{display:flex; align-items:center; justify-content:space-between; gap:16px}
+  .top__right{display:flex; align-items:center; gap:18px}
+  .logo{display:block; height:auto; width:auto; max-height:38px}
+  .hero{background:var(--navy); color:var(--cream); padding-top:132px; padding-bottom:clamp(64px,9vw,112px); overflow:hidden; isolation:isolate}
+  .hero::before{
+    content:""; position:absolute; inset:-20% -10% auto auto; width:min(900px,120vw); height:900px; z-index:-1;
+    background:radial-gradient(closest-side, rgba(255,89,37,.22), rgba(255,89,37,0) 70%);
+    pointer-events:none;
+  }
+  .hero__grid{display:grid; gap:36px; max-width:820px}
+  .hero h1{font-size:clamp(2.1rem,4.2vw,3.4rem); margin:26px 0 24px; color:var(--cream)}
+  .hero h1 .dot{color:var(--orange)}
+  .hero__lead{font-size:clamp(1.02rem,1.3vw,1.14rem); color:var(--muted-dark); max-width:54ch}
+  .hero__lead + .hero__lead{margin-top:16px}
+  .hero__lead strong{color:var(--cream); font-weight:700}
+  .hero__cta{display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px; margin-top:36px}
+  .dates{
+    display:flex; flex-wrap:wrap; gap:14px 40px; margin-top:40px; padding-top:28px;
+    border-top:1px solid var(--navy-line);
+  }
+  .dates b{font-size:clamp(1.15rem,2vw,1.45rem); font-weight:800; letter-spacing:-0.02em; color:var(--cream)}
+  .split{display:grid; gap:56px; align-items:center}
+  @media (min-width:960px){ .split{grid-template-columns:1fr 1fr; gap:88px} }
+  .illus img{width:100%; height:auto; border-radius:24px; box-shadow:var(--shadow-warm)}
+  .steps{position:relative; display:grid; gap:40px; margin-top:48px; list-style:none; padding:0}
+  .steps__rail{position:absolute; background:var(--line-light); border-radius:2px}
+  .steps__rail i{position:absolute; inset:0; background:var(--orange); border-radius:2px; transform-origin:top left; transform:scaleY(var(--p,0)); transition:transform .2s linear}
+  @media (min-width:960px){
+    .steps{grid-template-columns:repeat(5,1fr); gap:28px}
+    .steps__rail{top:27px; left:6%; right:6%; height:3px}
+    .steps__rail i{transform:scaleX(var(--p,0)); transform-origin:left center}
+  }
+  @media (max-width:959px){
+    .steps__rail{left:27px; top:28px; bottom:28px; width:3px}
+    .steps__rail i{transform-origin:top center}
+  }
+  .step{position:relative; display:grid; grid-template-columns:56px 1fr; gap:20px; align-items:start}
+  @media (min-width:960px){ .step{grid-template-columns:1fr; gap:20px} }
+  .step__num{
+    width:56px; height:56px; border-radius:50%; display:grid; place-items:center;
+    background:var(--cream); color:var(--orange-dark); font-weight:800; font-size:16px;
+    box-shadow:0 0 0 6px var(--cream-2), inset 0 0 0 2px var(--line-light);
+    position:relative; z-index:1;
+  }
+  .step.is-on .step__num{background:var(--orange); color:var(--navy); box-shadow:0 0 0 6px var(--cream-2), 0 14px 26px -12px rgba(79,37,27,.55)}
+  .step h3{font-size:clamp(1.15rem,1.6vw,1.3rem); margin:6px 0 10px; color:var(--navy)}
+  .step p{font-size:15px; color:var(--muted); line-height:1.6}
+  .deliver{list-style:none; padding:0; margin:40px 0 0; display:grid; gap:0}
+  .deliver li{display:grid; grid-template-columns:56px 1fr; gap:20px; align-items:start; padding:30px 0; border-top:1px solid var(--line-light)}
+  .deliver li:last-child{border-bottom:1px solid var(--line-light)}
+  .deliver__n{font-size:14px; font-weight:800; color:var(--orange-dark); padding-top:6px}
+  .deliver h3{font-size:clamp(1.2rem,1.8vw,1.4rem); color:var(--navy); margin-bottom:8px}
+  .deliver p{font-size:16px; color:var(--muted); max-width:60ch}
+  .people{display:grid; gap:20px; margin-top:56px}
+  @media (min-width:880px){ .people{grid-template-columns:1fr 1fr; gap:28px} }
+  .person{
+    background:#fff; border-radius:var(--radius); padding:clamp(26px,3vw,36px);
+    box-shadow:var(--shadow-warm); display:grid; gap:18px; align-content:start;
+  }
+  .person__id{display:flex; align-items:center; gap:16px}
+  .person__photo{width:72px; height:72px; border-radius:50%; object-fit:cover; object-position:center 20%; box-shadow:0 0 0 3px var(--cream-2)}
+  .person h3{font-size:clamp(1.3rem,2vw,1.6rem); color:var(--navy)}
+  .person__role{font-size:13px; font-weight:700; color:var(--orange-dark); letter-spacing:.04em; margin-top:4px}
+  .person p{font-size:15.5px; color:var(--muted)}
+  .proof{display:grid; gap:0; margin-top:56px}
+  @media (min-width:700px){ .proof{grid-template-columns:repeat(2,1fr)} }
+  .proof div{padding:30px 0; border-top:1px solid var(--line-light)}
+  @media (min-width:700px){ .proof div{padding:34px 32px 0 0} }
+  .proof b{display:block; font-size:clamp(2.6rem,5.4vw,4rem); font-weight:800; letter-spacing:-0.05em; line-height:1; color:var(--navy)}
+  .proof b em{font-style:normal; color:var(--orange)}
+  .proof span{display:block; margin-top:10px; font-size:15px; color:var(--muted)}
+  .faq{margin-top:40px; display:grid; gap:0}
+  .faq details{border-top:1px solid var(--line-light)}
+  .faq details:last-child{border-bottom:1px solid var(--line-light)}
+  .faq summary{
+    list-style:none; cursor:pointer; padding:24px 56px 24px 0; position:relative;
+    font-size:clamp(1.02rem,1.5vw,1.14rem); font-weight:700; color:var(--navy); line-height:1.4;
+  }
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{
+    content:""; position:absolute; right:6px; top:50%; width:14px; height:14px; margin-top:-7px;
+    background:
+      linear-gradient(var(--orange-dark),var(--orange-dark)) center/14px 2px no-repeat,
+      linear-gradient(var(--orange-dark),var(--orange-dark)) center/2px 14px no-repeat;
+    transition:transform .35s var(--ease);
+  }
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq details p{padding:0 40px 26px 0; font-size:15.5px; color:var(--muted); max-width:66ch}
+  .form-sec{background:var(--cream-2)}
+  .form-wrap{max-width:640px; margin-inline:auto}
+  .form-head{font-size:clamp(1.8rem,3.4vw,2.5rem); color:var(--navy); margin-bottom:12px}
+  .form-sub{font-size:clamp(1.05rem,1.5vw,1.25rem); font-weight:800; color:var(--navy); letter-spacing:-0.02em; line-height:1.3; margin-bottom:16px}
+  .form-date{font-size:14px; font-weight:700; color:var(--navy); background:var(--peach); border-radius:12px; padding:12px 16px; margin:22px 0 26px}
+  .form-card{background:var(--cream); color:var(--ink); border-radius:24px; padding:clamp(26px,4vw,40px); box-shadow:var(--shadow-warm)}
+  .field{display:grid; gap:7px; margin-bottom:16px}
+  .field label, .choices legend{font-size:13px; font-weight:700; color:var(--navy)}
+  .field input{
+    font:inherit; font-size:16px; color:var(--ink); background:#fff;
+    border:1.5px solid rgba(79,37,27,.2); border-radius:12px; padding:14px 16px; min-height:52px; width:100%;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .field input::placeholder{color:#7C7267}
+  .field input:focus{outline:none; border-color:var(--orange-dark); box-shadow:0 0 0 4px rgba(255,89,37,.18)}
+  .choices{display:grid; gap:10px; margin:0 0 18px; padding:0; border:0}
+  .choices legend{padding:0; margin-bottom:4px}
+  .choice{
+    display:flex; align-items:center; gap:12px;
+    background:#fff; border:1.5px solid rgba(79,37,27,.2); border-radius:12px;
+    padding:14px 16px; min-height:52px; cursor:pointer; font-weight:600; color:var(--navy);
+  }
+  .choice:has(input:checked){border-color:var(--orange); background:rgba(255,89,37,.08)}
+  .choice input{
+    appearance:none; width:18px; height:18px; margin:0; flex:none; border-radius:50%;
+    box-shadow:inset 0 0 0 1.5px var(--navy); background:#fff;
+  }
+  .choice input:checked{box-shadow:inset 0 0 0 6px var(--orange)}
+  .choice input:focus-visible{outline:3px solid var(--orange); outline-offset:3px}
+  .field--outra{display:none}
+  .field--outra.is-on{display:grid}
+  .form-card .btn--block{margin-top:8px}
+  .form-foot{font-size:12.5px; color:var(--muted); text-align:center; margin-top:16px}
+  .form-foot a{color:var(--orange-dark)}
+  .form-msg{font-size:14px; color:var(--orange-dark); font-weight:600; margin-top:12px; min-height:1.4em}
+  .footer{background:var(--navy); color:var(--muted-dark); padding-block:28px; border-top:1px solid var(--navy-line); font-size:13px}
+  .footer .wrap{display:flex; flex-wrap:wrap; gap:12px 28px; justify-content:space-between; align-items:center}
+  .js .reveal{opacity:0; transform:translateY(22px); transition:opacity .9s var(--ease), transform .9s var(--ease)}
+  .js .reveal.is-in{opacity:1; transform:none}
+  .js .reveal.d1{transition-delay:.08s}
+  .js .reveal.d2{transition-delay:.16s}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition-duration:.01ms !important; animation:none !important}
+    .js .reveal{opacity:1; transform:none}
+  }
+  @media (max-width:520px){
+    .btn{width:100%}
+    .hero{padding-top:110px}
+    .dates{gap:18px 28px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero" id="topo">
+  <div class="top">
+    <div class="wrap">
+      <a href="#topo" aria-label="Templum"><img class="logo" src="../mes-da-qualidade-2026/logo-templum.png" alt="Templum" width="150" height="50"></a>
+      <div class="top__right">
+        <a class="btn btn--sm" href="#formulario">Quero participar</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="hero__grid">
+      <div>
+        <span class="pill pill--dark">Mês da Qualidade 2026 · Imersão prática e gratuita</span>
+        <h1>Faça a qualidade impulsionar o desempenho da sua empresa<span class="dot">.</span></h1>
+        <p class="hero__lead">Você sabe que seu sistema de gestão pode entregar muito mais do que auditorias. Mas nem sempre tem as ferramentas e o apoio necessários para chegar lá.</p>
+        <p class="hero__lead">Neste Mês da Qualidade, a Templum vai ajudar você a trabalhar com dados reais da sua empresa e construir uma visão de desempenho para apresentar à alta direção.</p>
+        <div class="dates">
+          <div><b>3 a 6 de novembro</b></div>
+          <div><b>16h</b></div>
+          <div><b>Online</b></div>
+          <div><b>Gratuito</b></div>
+        </div>
+        <div class="hero__cta">
+          <a class="btn" href="#formulario">Quero participar gratuitamente
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="sec sec--cream" aria-labelledby="desafio-title">
+  <div class="wrap reveal">
+    <h2 class="h2" id="desafio-title">Você não trabalha com qualidade só para passar na auditoria<span class="dot">.</span></h2>
+    <div class="prose">
+      <p>Você quer processos que funcionem, indicadores que orientem decisões e um sistema de gestão que contribua para os resultados da empresa.</p>
+      <p>Mas, na prática, as informações estão espalhadas, faltam ferramentas e nem sempre é fácil conseguir o apoio da direção.</p>
+    </div>
+    <p class="callout">Você sabe aonde quer chegar. O desafio é ter os recursos para avançar.</p>
+  </div>
+</section>
+
+<section class="sec sec--cream2" aria-labelledby="solucao-title">
+  <div class="wrap split">
+    <div class="reveal">
+      <h2 class="h2" id="solucao-title">Palestra inspira. Prática transforma<span class="dot">.</span></h2>
+      <div class="prose">
+        <p>O Mês da Qualidade não será apenas uma sequência de apresentações.</p>
+        <p>Você vai trabalhar com informações reais da sua empresa, com orientação da equipe Templum e apoio de uma central de inteligência de dados.</p>
+        <p>A proposta é organizar processos e indicadores para construir uma visão mais clara do desempenho da gestão.</p>
+      </div>
+      <p class="callout">Não é apenas aprender o que fazer. É começar a fazer.</p>
+    </div>
+    <figure class="illus reveal d2">
+      <img src="../mes-da-qualidade-2026/hero-templum-os.webp" width="1672" height="941" loading="lazy" alt="O sistema de gestão reunido no Templum OS, com processos, indicadores e o progresso da gestão em um painel">
+    </figure>
+  </div>
+</section>
+
+<section class="sec sec--cream" aria-labelledby="jornada-title">
+  <div class="wrap">
+    <div class="reveal" style="max-width:820px">
+      <h2 class="h2" id="jornada-title">Um mês para começar a transformar seu sistema de gestão<span class="dot">.</span></h2>
+      <div class="prose">
+        <p>Começamos com uma força-tarefa de quatro dias para organizar as informações essenciais da sua empresa e iniciar a construção da sua visão de desempenho.</p>
+      </div>
+      <p class="form-date" style="display:inline-block; margin-top:22px">3 a 6 de novembro, às 16h</p>
+      <h3 style="margin-top:36px; font-size:clamp(1.25rem,2vw,1.5rem); color:var(--navy)">Cinco passos para colocar seu SG em movimento</h3>
+    </div>
+    <ol class="steps" id="steps">
+      <span class="steps__rail" aria-hidden="true"><i></i></span>
+      <li class="step reveal"><span class="step__num">01</span><div><h3>Diagnóstico</h3><p>Entenda o cenário atual da sua gestão.</p></div></li>
+      <li class="step reveal d1"><span class="step__num">02</span><div><h3>Processos</h3><p>Organize as informações essenciais.</p></div></li>
+      <li class="step reveal d2"><span class="step__num">03</span><div><h3>Indicadores</h3><p>Estruture o acompanhamento do desempenho.</p></div></li>
+      <li class="step reveal"><span class="step__num">04</span><div><h3>Execução</h3><p>Conecte atividades e oportunidades de melhoria.</p></div></li>
+      <li class="step reveal d1"><span class="step__num">05</span><div><h3>Resultados</h3><p>Comece a construir uma visão para apresentar à direção.</p></div></li>
+    </ol>
+    <div class="reveal" style="max-width:720px; margin-top:56px">
+      <h3 style="font-size:clamp(1.35rem,2.2vw,1.7rem); color:var(--navy); margin-bottom:14px">E depois dos quatro dias?</h3>
+      <p>A proposta é continuar essa construção ao longo de novembro, com acompanhamento da Templum para atualizar informações, esclarecer dúvidas e avançar na organização do sistema.</p>
+      <p class="callout">O objetivo é chegar ao final do mês com uma visão estruturada do desempenho, construída a partir dos dados da sua empresa.</p>
+      <p style="margin-top:36px">
+        <a class="btn" href="#formulario">Quero participar gratuitamente
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--cream2" aria-labelledby="entregas-title">
+  <div class="wrap">
+    <div class="reveal" style="max-width:820px">
+      <h2 class="h2" id="entregas-title">Três entregas para mostrar o valor da qualidade<span class="dot">.</span></h2>
+      <p class="lead">Ao longo da jornada, você vai trabalhar para construir:</p>
+    </div>
+    <ul class="deliver">
+      <li class="reveal">
+        <span class="deliver__n">01</span>
+        <div>
+          <h3>Uma visão organizada do seu sistema de gestão</h3>
+          <p>Processos, informações e indicadores reunidos em uma central de inteligência de dados.</p>
+        </div>
+      </li>
+      <li class="reveal d1">
+        <span class="deliver__n">02</span>
+        <div>
+          <h3>Indicadores para acompanhar o desempenho</h3>
+          <p>Uma visão mais clara dos resultados, dos pontos de atenção e das oportunidades de melhoria.</p>
+        </div>
+      </li>
+      <li class="reveal d2">
+        <span class="deliver__n">03</span>
+        <div>
+          <h3>Uma apresentação para a alta direção</h3>
+          <p>Informações estruturadas para demonstrar o potencial do sistema de gestão e apoiar decisões sobre os próximos passos.</p>
+        </div>
+      </li>
+    </ul>
+    <p class="callout reveal">Mais do que acompanhar indicadores, você terá uma base para mostrar como a qualidade pode contribuir para o desempenho da empresa.</p>
+    <p class="fine reveal">As entregas dependem da disponibilidade dos dados e da participação nas atividades.</p>
+  </div>
+</section>
+
+<section class="sec sec--navy" aria-labelledby="direcao-title">
+  <div class="wrap reveal" style="max-width:820px">
+    <h2 class="h2" id="direcao-title">Você constrói os resultados. A Templum ajuda você a levá-los à direção<span class="dot">.</span></h2>
+    <div class="prose">
+      <p class="lead">Sabemos que nem sempre é fácil conseguir apoio para investir na evolução do sistema de gestão.</p>
+      <p>Por isso, nossa proposta vai além da imersão: queremos ajudar você a apresentar o que foi construído e discutir como sua empresa pode continuar avançando.</p>
+      <p>Com os resultados organizados, a equipe Templum poderá participar dessa conversa com a alta direção para apoiar a avaliação dos próximos passos.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--cream" aria-labelledby="quem-title">
+  <div class="wrap">
+    <div class="reveal" style="max-width:820px">
+      <h2 class="h2" id="quem-title">Quem estará com você<span class="dot">.</span></h2>
+    </div>
+    <div class="people">
+      <article class="person reveal">
+        <div class="person__id">
+          <img class="person__photo" src="../mes-da-qualidade-2026/foto-igor.jpg" width="72" height="72" alt="Igor Furniel">
+          <div>
+            <h3>Igor Furniel</h3>
+            <p class="person__role">SÓCIO-FUNDADOR E CEO DA TEMPLUM</p>
+          </div>
+        </div>
+        <p>Empreendedor há mais de 24 anos, já conduziu centenas de planejamentos estratégicos, de pequenos negócios a franquias que faturam mais de R$ 300 milhões por ano.</p>
+      </article>
+      <article class="person reveal d1">
+        <div class="person__id">
+          <img class="person__photo" src="../mes-da-qualidade-2026/foto-daniela.jpg" width="72" height="72" alt="Daniela Albuquerque">
+          <div>
+            <h3>Daniela Albuquerque</h3>
+            <p class="person__role">SÓCIA DIRETORA DA TEMPLUM</p>
+          </div>
+        </div>
+        <p>Com mais de 20 anos dedicados à implementação e auditoria de normas ISO, sendo 16 deles só na Templum, já conduziu centenas de empresas à certificação em todo o Brasil.</p>
+      </article>
+    </div>
+    <div class="proof reveal">
+      <div><b>30<em>+</em></b><span>anos de mercado</span></div>
+      <div><b>2.000<em>+</em></b><span>clientes certificados com o apoio da Templum</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--cream2" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="reveal" style="max-width:820px">
+      <h2 class="h2" id="faq-title">Ainda tem dúvidas<span class="dot">?</span></h2>
+    </div>
+    <div class="faq reveal">
+      <details>
+        <summary>A participação é gratuita?</summary>
+        <p>Sim. A inscrição para a imersão do Mês da Qualidade 2026 é gratuita.</p>
+      </details>
+      <details>
+        <summary>Preciso ter todos os indicadores organizados?</summary>
+        <p>Não necessariamente. A proposta é trabalhar com as informações disponíveis e identificar o que precisa ser estruturado.</p>
+      </details>
+      <details>
+        <summary>Vou trabalhar com dados reais da minha empresa?</summary>
+        <p>Sim. Essa é a proposta da imersão. As orientações sobre quais informações preparar serão apresentadas aos participantes.</p>
+      </details>
+      <details>
+        <summary>Preciso ter certificação ISO?</summary>
+        <p>Não. A imersão é para empresas que já possuem um sistema de gestão e também para aquelas que estão começando. Você poderá estruturar sua gestão desde o início, com processos e indicadores que ajudem a acompanhar o desempenho da empresa.</p>
+      </details>
+      <details>
+        <summary>O que acontece depois dos quatro dias?</summary>
+        <p>A proposta prevê acompanhamento durante novembro para avançar na construção do sistema.</p>
+      </details>
+      <details>
+        <summary>Terei acesso à central depois do evento?</summary>
+        <p>Sim. Durante a imersão, você terá acesso ao Templum OS, nossa central de inteligência de dados, para realizar as atividades práticas. E poderá continuar utilizando a plataforma por 30 dias, explorando seus recursos e acompanhando os indicadores e resultados da sua empresa na prática.</p>
+      </details>
+      <details>
+        <summary>A Templum vai participar de uma reunião com minha direção?</summary>
+        <p>Sim. Nosso time vai apoiar você na apresentação dos resultados construídos durante a imersão, ajudando a demonstrar à alta direção como uma gestão mais integrada pode contribuir para o desempenho da empresa e quais podem ser os próximos passos.</p>
+      </details>
+      <details>
+        <summary>Preciso contratar algum serviço para participar?</summary>
+        <p>Não. A inscrição na imersão é gratuita.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="sec form-sec" id="formulario" aria-labelledby="form-title">
+  <div class="wrap form-wrap reveal">
+    <h2 class="form-head" id="form-title">Você já sabe o que a qualidade pode fazer pela sua empresa<span class="dot">.</span></h2>
+    <p class="form-sub">Agora é hora de mostrar esse potencial na prática.</p>
+    <p>Participe do Mês da Qualidade e comece a construir, com o apoio da Templum, uma visão de desempenho que ajude sua empresa a avançar.</p>
+    <p class="form-date">3 a 6 de novembro · 16h · Online · Gratuito</p>
+    <div class="form-card">
+      <form id="lead-form" data-trk-event="mes-da-qualidade-2026-v1" novalidate>
+        <div class="field">
+          <label for="f-nome">Nome completo</label>
+          <input id="f-nome" name="nome" type="text" autocomplete="name" placeholder="Seu nome" required>
+        </div>
+        <div class="field">
+          <label for="f-email">E-mail profissional</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" placeholder="voce@empresa.com.br" required>
+        </div>
+        <div class="field">
+          <label for="f-wpp">WhatsApp</label>
+          <input id="f-wpp" name="telefone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(00) 00000-0000" required>
+        </div>
+        <div class="field">
+          <label for="f-empresa">Empresa</label>
+          <input id="f-empresa" name="empresa" type="text" autocomplete="organization" placeholder="Nome da empresa" required>
+        </div>
+        <fieldset class="choices">
+          <legend>Qual é sua função?</legend>
+          <label class="choice"><input type="radio" name="funcao" value="Qualidade / SGQ" required> Qualidade / SGQ</label>
+          <label class="choice"><input type="radio" name="funcao" value="Direção / Gestão"> Direção / Gestão</label>
+          <label class="choice"><input type="radio" name="funcao" value="Outra função"> Outra função</label>
+        </fieldset>
+        <div class="field field--outra" id="outra-wrap">
+          <label for="f-outra">Qual função?</label>
+          <input id="f-outra" name="funcao_outra" type="text" autocomplete="organization-title" placeholder="Sua função">
+        </div>
+        <fieldset class="choices">
+          <legend>Qual é seu maior desafio hoje?</legend>
+          <label class="choice"><input type="radio" name="desafio" value="Conseguir apoio da direção" required> Conseguir apoio da direção</label>
+          <label class="choice"><input type="radio" name="desafio" value="Organizar indicadores e dados"> Organizar indicadores e dados</label>
+          <label class="choice"><input type="radio" name="desafio" value="Melhorar processos e resultados"> Melhorar processos e resultados</label>
+          <label class="choice"><input type="radio" name="desafio" value="Falta de ferramentas adequadas"> Falta de ferramentas adequadas</label>
+        </fieldset>
+        <button class="btn btn--block" type="submit">Quero participar gratuitamente
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="form-msg" id="form-msg" role="status" aria-live="polite"></p>
+      </form>
+      <p class="form-foot">Seus dados serão tratados conforme a <a href="https://templum.com.br/politica-de-privacidade">Política de Privacidade</a> da Templum e as finalidades informadas neste formulário.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <img class="logo" src="../mes-da-qualidade-2026/logo-templum.png" alt="Templum" width="112" height="37">
+    <span>Mês da Qualidade 2026 · Imersão prática e gratuita</span>
+  </div>
+</footer>
+
+<script>
+  document.documentElement.classList.add('js');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  const steps = document.getElementById('steps');
+  if (steps) {
+    const rail = steps.querySelector('.steps__rail i');
+    const stepEls = [...steps.querySelectorAll('.step')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function updateBuild() {
+      const r = steps.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const progress = Math.min(1, Math.max(0, (vh * 0.8 - r.top) / (r.height * 0.9)));
+      rail.parentElement.style.setProperty('--p', progress.toFixed(3));
+      stepEls.forEach((s, i) => s.classList.toggle('is-on', progress >= (i + 0.5) / stepEls.length || reduce));
+    }
+    window.addEventListener('scroll', updateBuild, { passive: true });
+    window.addEventListener('resize', updateBuild);
+    updateBuild();
+  }
+
+  const form = document.getElementById('lead-form');
+  const phone = document.getElementById('f-wpp');
+  const outra = document.getElementById('outra-wrap');
+  const outraInput = document.getElementById('f-outra');
+  const EVENTO = 'mes-da-qualidade-2026-v1';
+  const OBRIGADO = '/obrigado-mes-da-qualidade-2026/';
+  function funcaoEscolhida() {
+    const marcado = form.querySelector('input[name="funcao"]:checked');
+    return marcado ? marcado.value : '';
+  }
+  function syncOutra() {
+    const aberta = funcaoEscolhida() === 'Outra função';
+    outra.classList.toggle('is-on', aberta);
+    outraInput.required = aberta;
+    if (!aberta) outraInput.value = '';
+  }
+  form.querySelectorAll('input[name="funcao"]').forEach((el) => el.addEventListener('change', syncOutra));
+  phone.addEventListener('input', () => {
+    const d = phone.value.replace(/\D/g, '').slice(0, 11);
+    if (d.length <= 2) phone.value = d ? '(' + d : '';
+    else if (d.length <= 7) phone.value = '(' + d.slice(0, 2) + ') ' + d.slice(2);
+    else phone.value = '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+  });
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const msg = document.getElementById('form-msg');
+    const btn = form.querySelector('[type="submit"]');
+    const nome = form.nome.value.trim();
+    const email = form.email.value.trim();
+    const empresa = form.empresa.value.trim();
+    const telefone = form.telefone.value.trim();
+    const funcao = funcaoEscolhida();
+    const funcaoTexto = funcao === 'Outra função' ? outraInput.value.trim() : funcao;
+    const desafio = (form.querySelector('input[name="desafio"]:checked') || {}).value || '';
+    const fail = (text, field) => { msg.textContent = text; if (field && field.focus) field.focus(); };
+    if (!nome || nome.length < 2) return fail('Informe seu nome.', form.nome);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Informe um e-mail válido.', form.email);
+    if (telefone.replace(/\D/g, '').length < 10) return fail('Informe um WhatsApp com DDD.', form.telefone);
+    if (!empresa) return fail('Informe a empresa.', form.empresa);
+    if (!funcao) return fail('Selecione sua função.', form.querySelector('input[name="funcao"]'));
+    if (funcao === 'Outra função' && funcaoTexto.length < 2) return fail('Informe sua função.', outraInput);
+    if (!desafio) return fail('Selecione seu maior desafio.', form.querySelector('input[name="desafio"]'));
+    if (form.dataset.leadSubmitted === '1') return;
+    form.dataset.leadSubmitted = '1';
+    btn.disabled = true;
+    msg.textContent = '';
+    const params = new URLSearchParams(location.search);
+    const payload = {
+      nome, email, telefone, empresa,
+      cargo: funcaoTexto,
+      desafio,
+      mensagem: 'Mês da Qualidade 2026 v1. Imersão prática, 3 a 6 de novembro, 16h. Função: ' + funcaoTexto + '. Desafio: ' + desafio + '. Empresa: ' + empresa,
+      evento: EVENTO,
+      pagina: location.pathname,
+      landing: location.href
+    };
+    ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid','gbraid','wbraid'].forEach((key) => {
+      if (params.get(key)) payload[key] = params.get(key);
+    });
+    const tokenPromise = window.tplTurnstileToken ? window.tplTurnstileToken() : Promise.resolve("");
+    tokenPromise.then((token) => {
+      payload.turnstile_token = token || "";
+      payload.turnstile_status = token ? (window.tplTurnstileStatus || "ok") : (window.tplTurnstileStatus || "script");
+      payload.form_age_ms = Date.now() - (window.tplFormLoadedAt || 0);
+      return fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then((r) => r.json().catch(() => ({})).then((body) => ({ ok: r.ok, body })));
+    }).then((res) => {
+      if (window.tplTurnstileReset) window.tplTurnstileReset();
+      if (!res.ok || !res.body || res.body.ok !== true) {
+        delete form.dataset.leadSubmitted;
+        btn.disabled = false;
+        msg.textContent = 'Não conseguimos enviar agora. Tente de novo.';
+        return;
+      }
+      if (res.body.turnstile !== "nao_verificado") {
+      try {
+        sessionStorage.setItem('tpl_lead_pending', JSON.stringify({ email, phone: telefone, name: nome }));
+      } catch (_) {}
+      }
+      location.href = OBRIGADO;
+    }).catch(() => {
+      if (window.tplTurnstileReset) window.tplTurnstileReset();
+      delete form.dataset.leadSubmitted;
+      btn.disabled = false;
+      msg.textContent = 'Não conseguimos enviar agora. Tente de novo.';
+    });
+  });
+</script>
+<script src="/js/tpl-turnstile.js?v=20261103b"></script>
+</body>
+</html>

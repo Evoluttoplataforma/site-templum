@@ -133,6 +133,8 @@ export default {
     },
   ],
   formTitulo: "Solicite uma proposta",
-  formSub: "Preencha os dados. Um especialista prepara a proposta para a sua empresa.",
+  formSub: "Preencha nome, e-mail, telefone e empresa. Em seguida você pode seguir pelo WhatsApp.",
   formCta: "Solicite uma proposta",
+  // Ads: sem atalho WA na LP; conversão = form → obrigado (WA liberado lá).
+  whatsappAposForm: true,
 };

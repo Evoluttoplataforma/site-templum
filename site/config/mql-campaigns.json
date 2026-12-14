@@ -143,6 +143,8 @@
       "titleStyle": "contact",
       "notes": "Inscrição no encontro Ranking PQTA 2027, 09/12/2026 às 10h (horário de Brasília).",
       "customFields": true,
+      "zoomWebinarId": "88477486014",
+      "zoomErrorTag": "PQTA27_ZOOM_ERRO",
       "manychatTags": ["PQTA27", "PQTA27_ENCONTRO_0912"],
       "mailchimpTags": ["PQTA27", "PQTA27_ENCONTRO_0912"],
       "utmDefaults": {

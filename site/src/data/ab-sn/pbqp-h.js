@@ -25,8 +25,8 @@ export default {
   heroImage: F("YMbDKcsYFLUX4Mq6eklabahKJ9w.png"),
   heroImageAlt: "Obra e construção civil",
   h1Before: "Seja ",
-  h1Accent: "Certificado no PBQP-H",
-  h1Mid: " ou receba 2x o investimento da consultoria Templum de volta.",
+  h1Accent: "certificado no PBQP-H",
+  h1Mid: " e viabilize novos empreendimentos.",
   h1Accent2: "",
   h1After: "",
   heroSubHtml:
@@ -147,7 +147,7 @@ export default {
     role: "ISO 9001 e PBQP-H",
     youtube: "https://www.youtube.com/embed/CiA6yRDMWyk",
   },
-  porQueTitleHtml: 'Por que as empresas <strong>escolhem</strong> a Templum..',
+  porQueTitleHtml: 'Por que as empresas <strong>escolhem</strong> a Templum',
   porQueSub: "Segurança, experiência e garantia contratual.",
   porQue: [
     "Experiência comprovada: mais de 30 anos atuando com sistemas de gestão e programas de qualidade.",
@@ -188,6 +188,8 @@ export default {
   finalImg: imgs.ctaPbqp,
   finalSplit: true,
   formTitulo: "Solicite uma proposta",
-  formSub: "Preencha os dados. Um especialista prepara a proposta para a sua construtora.",
+  formSub: "Preencha nome, e-mail, telefone e empresa. Em seguida você pode seguir pelo WhatsApp.",
   formCta: "Solicite uma proposta",
+  // Ads: sem atalho WA na LP; conversão = form → obrigado (WA liberado lá).
+  whatsappAposForm: true,
 };

@@ -3,8 +3,12 @@
  * Espelho visual da LP Framer /ab/iso-9001-novembro-certificacao/
  */
 import LeadForm from "../LeadForm.astro";
+import SaidaPesquisa from "../SaidaPesquisa.astro";
 
 const { d } = Astro.props;
+/** Ads: form completo antes do WA. Sem atalho / botão fixo na LP. */
+const whatsappAposForm = d.whatsappAposForm === true;
+const mostraWhatsappNaLp = !whatsappAposForm;
 const reviews = Array.isArray(d.reviews) ? d.reviews : [];
 const logos = Array.isArray(d.logos) ? d.logos : [];
 
@@ -229,25 +233,42 @@ const heroSrcLg = framer(d.heroImage, 1600);
         cargo={true}
         faturamento={true}
         labelEmpresa={d.labelEmpresa}
-        whatsapp={true}
+        empresaObrigatoria={whatsappAposForm}
+        whatsapp={mostraWhatsappNaLp}
         whatsappNorma={d.norma}
         whatsappLinha={d.wppLinha}
-        whatsappFixo={true}
+        whatsappFixo={mostraWhatsappNaLp}
       />
     </div>
   </dialog>
 </div>
+
+<SaidaPesquisa norma={d.norma} oferta="proposta" />
 
 <script is:inline>
   (function () {
     var dlg = document.getElementById("tpl-lead-modal");
     function openModal() {
       if (!dlg) return;
-      try { dlg.showModal(); } catch (_) { dlg.setAttribute("open", ""); }
+      if (typeof dlg.showModal === "function") {
+        try {
+          if (dlg.open && !(dlg.matches && dlg.matches(":modal"))) {
+            try { dlg.close(); } catch (_) { dlg.removeAttribute("open"); }
+          }
+          if (!dlg.open) dlg.showModal();
+          return;
+        } catch (_) {}
+      }
+      dlg.setAttribute("open", "");
     }
     function closeModal() {
       if (!dlg) return;
-      try { dlg.close(); } catch (_) { dlg.removeAttribute("open"); }
+      try {
+        if (dlg.open) dlg.close();
+        else dlg.removeAttribute("open");
+      } catch (_) {
+        dlg.removeAttribute("open");
+      }
     }
     document.addEventListener("click", function (e) {
       var t = e.target;
@@ -654,6 +675,8 @@ const heroSrcLg = framer(d.heroImage, 1600);
     background: #fefefe;
     color: var(--ab-ink);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+    /* Acima de qualquer camada do hero, mesmo no fallback sem top layer */
+    z-index: 10000;
   }
   .ab-modal:not([open]) { display: none; }
   .ab-modal::backdrop { background: rgba(10, 10, 12, 0.62); }

@@ -741,7 +741,8 @@
         }
         return;
       }
-      if (choice === "sim" && res.body.turnstile !== "nao_verificado") {
+      // Mesmo ICP do Worker (INBOUND): só conta Lead no Meta se fire_meta_lead vier true.
+      if (choice === "sim" && res.body.fire_meta_lead === true && res.body.turnstile !== "nao_verificado") {
         try {
           if (typeof fbq === "function") {
             fbq("track", "Lead", { content_name: CONTENT_NAME }, { eventID: leadEventId });

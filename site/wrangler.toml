@@ -33,3 +33,7 @@ run_worker_first = true
 [observability.logs]
 enabled = true
 invocation_logs = true
+
+# Heal WA→Ads (só INBOUND com gclid real). Não toca form/isca/campanha.
+[triggers]
+crons = ["*/30 * * * *"]

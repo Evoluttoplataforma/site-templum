@@ -11,15 +11,24 @@
 //   POST /api/whatsapp-ref  → código do clique de WhatsApp em site_whatsapp_refs (sem dados pessoais)
 //   POST /api/whatsapp-ref-apply → lê cf_ref_whatsapp no card Orbit, busca UTMs em
 //                             site_whatsapp_refs e grava cf_utm_* / página / produto / gclid
-//                             se estiverem vazios (header X-Templum-Ref-Apply + secret
-//                             WHATSAPP_REF_APPLY_SECRET). Usado pelas automações INBOUND.
+//                             se estiverem vazios. Também preenche cf_link_da_imagem via
+//                             Drive/utm_content (LP Orbit/IG sem meta-natives).
+//                             Header X-Templum-Ref-Apply + WHATSAPP_REF_APPLY_SECRET.
 //                             Com ref + gclid/gbraid/wbraid reais: chama templum-gads-evento
 //                             (lead + formulario / wpp-{ref}), mesmos order_id do fluxo 901c.
 //                             Clique de teste não envia. Dedupe no Google/edge.
+//   POST /api/whatsapp-ads-heal → recupera WA pago (gclid real) no INBOUND sem
+//                             wpp-{ref} em gads_eventos: apply UTM + envia Ads
+//                             (mesmos order_id). Cron */30. Não toca form/isca/
+//                             reunião/compareceu/proposta nem campanhas Ads.
 //   POST /api/meta-natives-apply → Lead Ads Meta: copia Full name / Phone number /
 //                             empresa (e e-mail custom se houver) para campos nativos,
 //                             formata telefone 55… e grava UTM a partir de __meta.
-//                             Mesmo header/secret do whatsapp-ref-apply.
+//                             Se cf_link_da_imagem estiver vazio (ou ainda for Ads
+//                             Manager): prioriza mapa Drive por utm_content
+//                             (config/criativos-drive.json); senão Graph/ad_id;
+//                             fallback Ads Manager. Mesmo header/secret do
+//                             whatsapp-ref-apply.
 //                             Lead comercial vai ao funil INBOUND (etapa NOVO LEAD). Não cria negócio no Pipedrive.
 //                             Inscrição de evento NÃO vai ao INBOUND
 //                             (ver isInscricaoEvento). Webinar ISO 9001 cai no funil MQL
@@ -107,6 +116,7 @@
 // Campanhas LP → MQL: config/mql-campaigns.json (ver docs/campanhas-mql.md).
 
 import mqlCampaignsConfig from "./config/mql-campaigns.json" with { type: "json" };
+import criativosDriveConfig from "./config/criativos-drive.json" with { type: "json" };
 import { sanitizeFormEvento } from "./form-evento.js";
 import { camposH1, notaH1, leadEhTesteH1 } from "./h1-experimento.js";
 import { sanitizeWhatsappRef } from "./whatsapp-ref.js";
@@ -150,6 +160,16 @@ const FATURAMENTO_QUALIFICADO = [
 ];
 
 export default {
+  async scheduled(event, env, ctx) {
+    // Heal WA→Ads a cada 30 min (ver triggers.crons no wrangler.toml).
+    ctx.waitUntil(
+      runWhatsappAdsHeal(env, { origem: "cron", cron: event && event.cron }).catch((e) => {
+        console.error("[whatsapp-ads-heal] cron", e && e.message);
+        return { ok: false, erro: String(e && e.message || e).slice(0, 160) };
+      }),
+    );
+  },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
@@ -268,6 +288,20 @@ export default {
       if (request.method !== "POST") return corsJson({ ok: false, error: "method_not_allowed" }, 405);
       return handleWhatsappRefApply(request, env, ctx);
     }
+    if (url.pathname === "/api/whatsapp-ads-heal") {
+      if (request.method === "OPTIONS") {
+        return new Response(null, {
+          status: 204,
+          headers: {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Headers": "content-type, x-templum-ref-apply",
+            "Access-Control-Allow-Methods": "POST, OPTIONS",
+          },
+        });
+      }
+      if (request.method !== "POST") return corsJson({ ok: false, error: "method_not_allowed" }, 405);
+      return handleWhatsappAdsHeal(request, env);
+    }
     if (url.pathname === "/api/meta-natives-apply") {
       if (request.method === "OPTIONS") {
         return new Response(null, {
@@ -369,7 +403,15 @@ export default {
       url.pathname === "/programa-transicao-iso-9001-2026" ||
       url.pathname === "/programa-transicao-iso-9001-2026/"
     ) {
-      url.pathname = "/curso-entendimento-iso-9001-2026/";
+      url.pathname = "/curso-entendimento-iso-9001-2026/lista-de-espera/";
+      return Response.redirect(url.toString(), 301);
+    }
+
+    if (
+      url.pathname === "/curso-entendimento-iso-9001-2026" ||
+      url.pathname === "/curso-entendimento-iso-9001-2026/"
+    ) {
+      url.pathname = "/curso-entendimento-iso-9001-2026/lista-de-espera/";
       return Response.redirect(url.toString(), 301);
     }
 
@@ -503,7 +545,7 @@ async function handleZoomShortLink(code, method, env, ctx) {
 }
 
 async function tagMqAttendance(headers, lead) {
-  const tag = mqAttendanceTag();
+  const tag = mqAttendanceTag(new Date(), lead);
   if (!tag || !lead || !lead.id) return;
   const names = (lead.tags || []).map(tagName).filter(Boolean);
   if (names.some((item) => item.toLowerCase() === tag.toLowerCase())) return;
@@ -811,6 +853,17 @@ function bnAtribCustomFields(body, certificado) {
     const v = bnClipAtrib(src[field], 180);
     if (v) cf[key] = v;
   }
+  const utmId =
+    metaAdIdCandidate(src.utm_id) ||
+    metaAdIdCandidate(src.ad_id) ||
+    bnClipAtrib(src.utm_id, 80);
+  if (utmId) cf[ORBIT_FIELDS.utm_id] = utmId;
+  const linkImg = linkDaImagemFromLeadSync({
+    utm_content: src.utm_content,
+    utm_id: utmId,
+    ad_id: src.ad_id,
+  });
+  if (linkImg) cf[ORBIT_FIELDS.link_da_imagem] = linkImg;
   const pagina = bnPaginaPadrao(src, certificado);
   if (pagina) cf[ORBIT_FIELDS.pagina] = pagina;
   // pagina no CRM é URL absoluta; defaults indexam por path (/black-friday-lp/).
@@ -888,6 +941,8 @@ async function bnGravarInteresse(env, {
     ORBIT_FIELDS.utm_campaign,
     ORBIT_FIELDS.utm_term,
     ORBIT_FIELDS.utm_content,
+    ORBIT_FIELDS.utm_id,
+    ORBIT_FIELDS.link_da_imagem,
     "cf_gclid",
     "cf_gbraid",
     "cf_wbraid",
@@ -2296,6 +2351,25 @@ async function applyWhatsappRefToLead(env, leadId, opts) {
     result.bn_tag = "BLACKNOVEMBER";
   }
 
+  // LP Orbit / IG: UTMs já vêm no card, mas o link Drive só rodava no
+  // meta-natives (boas-vindas). Sem boas-vindas o cf_link_da_imagem ficava vazio.
+  // Este apply roda na criação (stamp/ref) — preenche Drive por utm_content.
+  {
+    const baseCf = body.custom_fields || prev;
+    if (canReplaceLinkDaImagem(baseCf[ORBIT_FIELDS.link_da_imagem])) {
+      const link = await resolveLinkDaImagem(env, {
+        utmContent: baseCf[ORBIT_FIELDS.utm_content] || prev[ORBIT_FIELDS.utm_content],
+        adId: metaAdIdFromLeadFields(baseCf, prev.__meta),
+        prevUrl: prev[ORBIT_FIELDS.link_da_imagem],
+      });
+      if (link && link !== String(prev[ORBIT_FIELDS.link_da_imagem] || "").trim()) {
+        body.custom_fields = { ...baseCf, [ORBIT_FIELDS.link_da_imagem]: link };
+        result.link_da_imagem = true;
+        result.applied = [...(result.applied || []), "cf_link_da_imagem"];
+      }
+    }
+  }
+
   if (!body.tags && !body.custom_fields) {
     if (!routeBf) return { ...result, skipped: "nothing_to_apply" };
   } else {
@@ -2373,13 +2447,17 @@ async function handleWhatsappRefApply(request, env, ctx) {
 
 // ---------------------------------------------------------------------------
 // WhatsApp → Ads (pós-apply): mesmos order_id do fluxo Orbit 901c.
-// formulario Conta 2026 (ação 7637235753) = wpp-{ref}
+// formulario Conta 2026 (ação 7637235753) = wpp-{ref}; espelho Tally conta antiga (ex. 6797144587 ISO 9001) na edge
 // lead Conta antiga = {lead_id}:lead
-// Só envia com gclid/gbraid/wbraid reais (sem teste). Sem heal/cron aqui.
+// Só envia com gclid/gbraid/wbraid reais (sem teste).
+// Heal: cron */30 + POST /api/whatsapp-ads-heal (mesmo secret do apply).
 // ---------------------------------------------------------------------------
 const GADS_EVENTO_URL =
   "https://yfpdrckyuxltvznqfqgh.supabase.co/functions/v1/templum-gads-evento";
 const GADS_CLIQUE_TESTE = /teste|test/i;
+const WA_HEAL_LOOKBACK_DAYS = 7;
+const WA_HEAL_BATCH = 8;
+const WA_HEAL_LEAD_WINDOW_MS = 10 * 60 * 1000;
 
 function gadsSbBase(env) {
   return {
@@ -2498,6 +2576,227 @@ async function fireWhatsappAdsAfterApply(env, leadId, applyResult) {
   });
 }
 
+/**
+ * Heal WA→Ads (só INBOUND):
+ * 1) refs pagos sem linha gads com wpp_ref;
+ * 2) casa lead INBOUND (cf_ref via busca Orbit, ou janela única em templum_inbound_leads);
+ * 3) apply UTM + envia mesmos order_id (dedupe).
+ * Não toca form, isca /presentes/, reunião/compareceu/proposta nem campanhas.
+ */
+async function gadsWppRefJaEnviado(env, ref) {
+  const { url, key } = gadsSbBase(env);
+  if (!key) return true;
+  const r = await fetch(
+    `${url}/rest/v1/gads_eventos?wpp_ref=eq.${encodeURIComponent(ref)}` +
+      `&status=in.(enviado,duplicado)&select=id&limit=1`,
+    { headers: { apikey: key, authorization: "Bearer " + key, accept: "application/json" } },
+  ).catch(() => null);
+  if (!r || !r.ok) return false;
+  const rows = await r.json().catch(() => []);
+  return Array.isArray(rows) && rows.length > 0;
+}
+
+async function listPaidWhatsappRefsForHeal(env, days) {
+  const { url, key } = gadsSbBase(env);
+  if (!key) return [];
+  const since = new Date(Date.now() - days * 86400000).toISOString();
+  const r = await fetch(
+    `${url}/rest/v1/site_whatsapp_refs?criado_em=gte.${encodeURIComponent(since)}` +
+      `&select=ref,criado_em,pagina,norma,utm_source,utm_medium,utm_campaign,utm_term,gclid,gbraid,wbraid,modo_teste` +
+      `&order=criado_em.desc&limit=80`,
+    { headers: { apikey: key, authorization: "Bearer " + key, accept: "application/json" } },
+  ).catch(() => null);
+  if (!r || !r.ok) return [];
+  const rows = await r.json().catch(() => []);
+  if (!Array.isArray(rows)) return [];
+  return rows.filter((row) => {
+    const ref = String(row.ref || "").trim().toUpperCase();
+    if (!WHATSAPP_REF_CODE.test(ref)) return false;
+    if (row.modo_teste) return false;
+    return temCliqueAdsReal(row.gclid, row.gbraid, row.wbraid);
+  });
+}
+
+async function findInboundLeadIdByWhatsappRef(env, ref) {
+  const token = env.ORBIT_CRM_API_KEY;
+  if (!token || !WHATSAPP_REF_CODE.test(ref)) return null;
+  const r = await fetch(
+    `${ORBIT_BASE}/leads/search?term=${encodeURIComponent(ref)}&limit=20`,
+    {
+      headers: { authorization: "Bearer " + token, accept: "application/json" },
+    },
+  ).catch(() => null);
+  if (!r || !r.ok) return null;
+  const payload = await r.json().catch(() => ({}));
+  const list = payload.data || payload.leads || payload.results || payload;
+  const rows = Array.isArray(list) ? list : [];
+  for (const row of rows) {
+    const id = String(row.id || row.lead_id || "").trim();
+    if (!/^[0-9a-f-]{36}$/i.test(id)) continue;
+    const full = await fetch(`${ORBIT_BASE}/leads/${id}`, {
+      headers: { authorization: "Bearer " + token, accept: "application/json" },
+    }).catch(() => null);
+    if (!full || !full.ok) continue;
+    const body = await full.json().catch(() => ({}));
+    const card = body.data || body.lead || body;
+    if (String(card.pipeline_id || "") !== ORBIT_PIPELINE_ID) continue;
+    const cf = card.custom_fields || {};
+    const cardRef = String(cf.cf_ref_whatsapp || "").trim().toUpperCase();
+    if (cardRef === ref) return id;
+    // Busca Orbit às vezes casa o código no título/atividade; só aceita se o campo
+    // já tiver o ref ou se o match_label indicar Ref WhatsApp.
+    if (String(row.match_label || "").toLowerCase().includes("ref")) return id;
+  }
+  return null;
+}
+
+async function findUniqueInboundWaLeadNearRef(env, refCriadoEm) {
+  const { url, key } = gadsSbBase(env);
+  if (!key) return null;
+  const t0 = Date.parse(String(refCriadoEm || ""));
+  if (!Number.isFinite(t0)) return null;
+  const fromIso = new Date(t0 - WA_HEAL_LEAD_WINDOW_MS).toISOString();
+  const toIso = new Date(t0 + 60 * 1000).toISOString();
+  const r = await fetch(
+    `${url}/rest/v1/templum_inbound_leads?created_at=gte.${encodeURIComponent(fromIso)}` +
+      `&created_at=lte.${encodeURIComponent(toIso)}` +
+      `&select=lead_id,source,created_at&order=created_at.asc&limit=20`,
+    { headers: { apikey: key, authorization: "Bearer " + key, accept: "application/json" } },
+  ).catch(() => null);
+  if (!r || !r.ok) return null;
+  const rows = await r.json().catch(() => []);
+  if (!Array.isArray(rows) || !rows.length) return null;
+  const wa = rows.filter((row) => {
+    const src = String(row.source || "").toLowerCase();
+    return /whatsapp|olivia|sdr/.test(src);
+  });
+  if (wa.length !== 1) return null;
+  const id = String(wa[0].lead_id || "").trim();
+  return /^[0-9a-f-]{36}$/i.test(id) ? id : null;
+}
+
+async function runWhatsappAdsHeal(env, opts) {
+  const origem = (opts && opts.origem) || "manual";
+  const modoCfg = String(await gadsConfigGet(env, "fase_a_wa_heal_modo") || "lista")
+    .trim()
+    .toLowerCase();
+  const dryRun =
+    (opts && opts.dry_run === true) ||
+    modoCfg === "lista" ||
+    modoCfg === "list" ||
+    modoCfg === "dry";
+  const out = {
+    ok: true,
+    origem,
+    modo: dryRun ? "lista" : "enviar",
+    candidatos: 0,
+    sem_lead: 0,
+    ja_enviado: 0,
+    enviados: 0,
+    falhas: 0,
+    itens: [],
+  };
+
+  const refs = await listPaidWhatsappRefsForHeal(env, WA_HEAL_LOOKBACK_DAYS);
+  for (const row of refs) {
+    if (out.itens.length >= WA_HEAL_BATCH) break;
+    const ref = String(row.ref || "").trim().toUpperCase();
+    if (await gadsWppRefJaEnviado(env, ref)) {
+      out.ja_enviado += 1;
+      continue;
+    }
+    out.candidatos += 1;
+
+    let leadId = await findInboundLeadIdByWhatsappRef(env, ref);
+    let match = leadId ? "cf_ref_search" : "";
+    if (!leadId) {
+      leadId = await findUniqueInboundWaLeadNearRef(env, row.criado_em);
+      if (leadId) match = "time_window_inbound";
+    }
+    if (!leadId) {
+      out.sem_lead += 1;
+      out.itens.push({ ref, status: "sem_lead_inbound", camp: String(row.utm_campaign || "").slice(0, 40) });
+      continue;
+    }
+
+    const item = {
+      ref,
+      lead_id: leadId,
+      match,
+      camp: String(row.utm_campaign || "").slice(0, 40),
+    };
+    if (dryRun) {
+      item.status = "lista_ok";
+      out.itens.push(item);
+      continue;
+    }
+
+    try {
+      const apply = await applyWhatsappRefToLead(env, leadId, {
+        messageHint: `Código de atendimento: ${ref}`,
+      });
+      item.apply_ok = !!(apply && apply.ok);
+      item.ref_source = apply && apply.ref_source;
+      const ads = await fireWhatsappAdsAfterApply(env, leadId, {
+        ...(apply || {}),
+        ref: (apply && apply.ref) || ref,
+      });
+      item.ads_skipped = ads && ads.skipped;
+      if (ads && ads.skipped) {
+        item.status = String(ads.skipped);
+        out.falhas += 1;
+      } else if (await gadsWppRefJaEnviado(env, ref)) {
+        item.status = "enviado";
+        out.enviados += 1;
+      } else {
+        item.status = "falha_ads";
+        item.ads_form = ads && ads.formulario;
+        item.ads_lead = ads && ads.lead;
+        out.falhas += 1;
+      }
+    } catch (e) {
+      item.status = "erro";
+      item.erro = String(e && e.message || e).slice(0, 120);
+      out.falhas += 1;
+    }
+    out.itens.push(item);
+  }
+
+  console.error(
+    "[whatsapp-ads-heal]",
+    "origem=" + origem,
+    "modo=" + out.modo,
+    "cand=" + out.candidatos,
+    "env=" + out.enviados,
+    "sem_lead=" + out.sem_lead,
+  );
+  return out;
+}
+
+async function handleWhatsappAdsHeal(request, env) {
+  const expected = String(env.WHATSAPP_REF_APPLY_SECRET || "").trim();
+  const got = String(request.headers.get("X-Templum-Ref-Apply") || "").trim();
+  if (!expected || got !== expected) return corsJson({ ok: false, error: "unauthorized" }, 401);
+
+  let body = {};
+  try {
+    body = await request.json();
+  } catch (_) {
+    body = {};
+  }
+  const dryRun = body.dry_run === true || body.modo === "lista";
+  try {
+    const result = await runWhatsappAdsHeal(env, {
+      origem: "manual",
+      dry_run: dryRun,
+    });
+    return corsJson(result);
+  } catch (e) {
+    console.error("[whatsapp-ads-heal]", e && e.message);
+    return corsJson({ ok: false, error: "fetch_failed" }, 502);
+  }
+}
+
 function metaCfGet(cf, keys) {
   for (const key of keys) {
     const v = cf && cf[key];
@@ -2563,6 +2862,19 @@ async function applyMetaNativesToLead(env, leadId) {
   }
 
   const cfPatch = {};
+  // Criativo clicável: Drive por utm_content; senão Graph/Ads Manager por ad_id.
+  // Só grava se vazio, Ads Manager ou link Drive (atualiza mapa). Não mexe em UTM.
+  if (canReplaceLinkDaImagem(prev[ORBIT_FIELDS.link_da_imagem])) {
+    const link = await resolveLinkDaImagem(env, {
+      utmContent: prev[ORBIT_FIELDS.utm_content],
+      adId: metaAdIdFromLeadFields(prev, meta),
+      prevUrl: prev[ORBIT_FIELDS.link_da_imagem],
+    });
+    if (link && link !== String(prev[ORBIT_FIELDS.link_da_imagem] || "").trim()) {
+      cfPatch[ORBIT_FIELDS.link_da_imagem] = link;
+      applied.push("cf_link_da_imagem");
+    }
+  }
   // UTM só em Lead Ads real (__meta). Sem isso o boas-vindas poluía WhatsApp do site
   // com facebook/meta_lead_ads e bloqueava o ref da LP Black Friday.
   const metaCampaign = String(meta.campaign_name || meta.form_name || "").trim();
@@ -2720,6 +3032,58 @@ async function leadDentroDoLimite(request) {
   }
 }
 
+/**
+ * Fingerprint de scanner (qa-arx-*) e domínios RFC de documentação.
+ * Lead real não usa isso. Não altera Turnstile.
+ */
+export function emailLeadBloqueado(email) {
+  const e = String(email || "").trim().toLowerCase();
+  const at = e.lastIndexOf("@");
+  if (at < 1) return false;
+  const local = e.slice(0, at);
+  const domain = e.slice(at + 1);
+  if (local.startsWith("qa-arx-")) return true;
+  if (
+    domain === "example.com" ||
+    domain === "example.org" ||
+    domain === "example.net" ||
+    domain.startsWith("example.com") ||
+    domain.startsWith("example.org") ||
+    domain.startsWith("example.net")
+  ) {
+    return true;
+  }
+  // Payloads colados no e-mail (SQLi / cmdi).
+  if (/['"`;\\]|pg_sleep|\|\||\$\(/.test(e)) return true;
+  return false;
+}
+
+/** Payloads clássicos de probe. Nomes/empresas reais não batem nisso. */
+const LEAD_PROBE_RE = /(?:'\s*or\s*'|'\s*=\s*'|\{\{[\s\S]*\}\}|pg_sleep|\$\(\s*sleep|;\s*sleep\b|\|\||union\s+select|<\s*script\b)/i;
+
+/**
+ * Varre campos livres do POST. Só rejeita assinatura óbvia de scanner.
+ */
+export function leadCamposComProbe(body) {
+  const parts = [
+    body && body.nome,
+    body && body.empresa,
+    body && body.company_name,
+    body && body.company,
+    body && body.telefone,
+    body && body.mensagem,
+    body && body.pagina,
+    body && body.cargo,
+    body && body.utm_source,
+    body && body.utm_medium,
+    body && body.utm_campaign,
+    body && body.utm_term,
+    body && body.utm_content,
+  ];
+  const blob = parts.map((v) => String(v || "")).join("\n");
+  return LEAD_PROBE_RE.test(blob);
+}
+
 export async function handleLead(request, env, ctx) {
   let body = {};
   try { body = await request.json(); } catch (_) { return corsJson({ ok: false, error: "invalid_json" }, 400); }
@@ -2751,6 +3115,11 @@ export async function handleLead(request, env, ctx) {
 
   const email = (body.email || "").trim().toLowerCase();
   if (!email || !email.includes("@")) return corsJson({ ok: false, error: "invalid_email" }, 422);
+  // Scanner/lixo (ex.: qa-arx-*@example.com + SQLi/SSTI nos campos).
+  // Lead real não é impactado: padrões abaixo não aparecem em formulário legítimo.
+  if (emailLeadBloqueado(email) || leadCamposComProbe(body)) {
+    return corsJson({ ok: false, error: "invalid_email" }, 422);
+  }
 
   const iscaSlug = iscaSlugFrom(body);
   const lead = {
@@ -2781,6 +3150,8 @@ export async function handleLead(request, env, ctx) {
     utm_campaign: body.utm_campaign || "",
     utm_term: body.utm_term || "",
     utm_content: body.utm_content || "",
+    utm_id: body.utm_id || "",
+    ad_id: body.ad_id || body.adid || "",
     gclid: body.gclid || "",
     fbclid: body.fbclid || "",
     gbraid: body.gbraid || "",
@@ -2865,7 +3236,12 @@ export async function handleLead(request, env, ctx) {
   const diagCadastro = lead.evento === DIAG_9001_CAMPANHA && !diagEscolha;
 
   // O sim/não atualiza o mesmo card. Nutrição e ManyChat não repetem.
-  // Lead da Meta sai só no segundo formulário (contato sim), não ao ver o resultado.
+  // Lead da Meta no diagnóstico campanha: só no "sim" qualificado (mesmo ICP do INBOUND).
+  const diagMetaLead =
+    diagEscolha &&
+    contatoDiag === "sim" &&
+    !lead.turnstile_nao_verificado &&
+    diagQualificaInbound(lead);
   if (!testeH1 && !isResultado && !isReplay && !diagEscolha) {
     bgTasks.push(["mailchimp", saveToMailchimp(lead, env)]);
     if (!lead.turnstile_nao_verificado && !diagCadastro) bgTasks.push(["meta", sendMetaLead(lead, env, request)]);
@@ -2885,9 +3261,9 @@ export async function handleLead(request, env, ctx) {
       stage_id: ORBIT_ATIVACAO_STAGE_IGNICAO,
     })]);
   } else if (diagEscolha) {
-    // Acima de R$ 100 mil vai ao INBOUND. Até R$ 100 mil permanece no MQL.
+    // Sim + fat ≥ R$ 100 mil + >10 colaboradores → INBOUND. Demais ficam no MQL.
     bgTasks.push(["diag-contato", routeDiagnosticoContato(lead, env, contatoDiag === "sim")]);
-    if (contatoDiag === "sim" && !lead.turnstile_nao_verificado) {
+    if (diagMetaLead) {
       bgTasks.push(["meta", sendMetaLead(lead, env, request)]);
     }
   } else if (diagCadastro) {
@@ -2961,6 +3337,8 @@ export async function handleLead(request, env, ctx) {
       ? { ok: orbitResult.ok === true, lead_id: orbitResult.lead_id || null, error: orbitResult.error || orbitResult.reason || null }
       : undefined,
     turnstile: lead.turnstile_nao_verificado ? "nao_verificado" : "ok",
+    // LP do diagnóstico campanha: fbq Lead só quando o CAPI também dispara (ICP → INBOUND).
+    fire_meta_lead: diagMetaLead === true ? true : undefined,
   });
 }
 
@@ -3372,7 +3750,7 @@ function applySegmentLpUtmDefaults(lead, body) {
   return lead;
 }
 
-/** Na conversão na LP da campanha, last-touch = UTMs da campanha (não herda tpl_last de outro e-mail). */
+/** Na conversão na LP da campanha: preenche só o que veio vazio. Nunca sobrescreve UTM da URL (Meta/Mailchimp). */
 function applyMqlLpAttribution(lead) {
   const c = mqlCampaignBySlug(lead.evento);
   if (!c?.lpPath || !c.utmDefaults) return lead;
@@ -3384,6 +3762,8 @@ function applyMqlLpAttribution(lead) {
   if (norm(lead.pagina) !== norm(c.lpPath)) return lead;
   const d = c.utmDefaults;
   for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"]) {
+    const cur = String(lead[k] || "").trim();
+    if (cur) continue;
     if (d[k] != null && String(d[k]).trim() !== "") lead[k] = String(d[k]).trim();
   }
   return lead;
@@ -3414,6 +3794,10 @@ function buildOrbitMqlInscricao(campaigns) {
     if (c.titleSuffix) map[c.slug].titleSuffix = c.titleSuffix;
     if (c.notes) map[c.slug].notes = c.notes;
     if (c.customFields) map[c.slug].customFields = true;
+    if (c.zoomWebinarId) {
+      map[c.slug].zoomWebinarId = String(c.zoomWebinarId).trim();
+      map[c.slug].zoomErrorTag = String(c.zoomErrorTag || ZOOM_ERROR_TAG).trim() || ZOOM_ERROR_TAG;
+    }
     const fx = c.fluxos;
     if (fx?.e0InboundPathKey) {
       map[c.slug].e0InboundPathKey = String(fx.e0InboundPathKey).trim();
@@ -3427,6 +3811,28 @@ function buildOrbitMqlInscricao(campaigns) {
   return map;
 }
 
+/** Webinar + tag de erro da campanha. MQ26 mantém 85466149265 / MQ26_ZOOM_ERRO sem zoomWebinarId no JSON. */
+function resolveZoomLiveCampaign(evento) {
+  const slug = String(evento || "").trim();
+  if (!slug) return null;
+  const cfg = ORBIT_MQL_INSCRICAO[slug];
+  if (cfg && cfg.zoomWebinarId) {
+    return {
+      webinarId: cfg.zoomWebinarId,
+      errorTag: cfg.zoomErrorTag || ZOOM_ERROR_TAG,
+      isMq26: slug === ZOOM_MQ_EVENT,
+    };
+  }
+  if (slug === ZOOM_MQ_EVENT) {
+    return {
+      webinarId: ZOOM_WEBINAR_ID,
+      errorTag: ZOOM_ERROR_TAG,
+      isMq26: true,
+    };
+  }
+  return null;
+}
+
 const ORBIT_MQL_INSCRICAO = buildOrbitMqlInscricao(mqlCampaignsConfig.campaigns);
 const MQL_CAMPAIGN_SLUG_SET = new Set(mqlCampaignsConfig.campaigns.map((c) => c.slug));
 // Etiquetas do CRM por evento da LP (o POST /v1/leads grava `tags` direto no lead,
@@ -3435,6 +3841,10 @@ const MQL_CAMPAIGN_SLUG_SET = new Set(mqlCampaignsConfig.campaigns.map((c) => c.
 // tratado como inscrição de evento e não chega mais ao CRM (ver isInscricaoEvento).
 const ORBIT_EVENTO_TAGS = {
   "curso-entendimento-iso-9001-2026": ["iso-9001-2026-curso"],
+  "curso-entendimento-iso-9001-2026-lista-espera": [
+    "lista de espera",
+    "iso-9001-2026-curso",
+  ],
 };
 // Campos personalizados do CRM (field_key obtido em CRM → Campos Personalizados)
 const ORBIT_FIELDS = {
@@ -3449,8 +3859,156 @@ const ORBIT_FIELDS = {
   utm_campaign: "cf_utm_campaign",
   utm_term:     "cf_utm_term",
   utm_content:  "cf_utm_content",
+  utm_id:       "cf_utm_id",
+  link_da_imagem: "cf_link_da_imagem",
   diag_resultado_html: "cf_diag_resultado_html",
 };
+
+/** Meta ad id: só dígitos longos (evita slug/nome de criativo em utm_id). */
+function metaAdIdCandidate(value) {
+  const id = String(value == null ? "" : value).trim();
+  if (!/^\d{10,20}$/.test(id)) return "";
+  return id;
+}
+
+function metaAdIdFromLeadFields(cf, meta) {
+  const fromMeta = metaAdIdCandidate(meta && meta.ad_id);
+  if (fromMeta) return fromMeta;
+  const bag = cf && typeof cf === "object" ? cf : {};
+  return (
+    metaAdIdCandidate(bag[ORBIT_FIELDS.utm_id]) ||
+    metaAdIdCandidate(bag.cf_utm_id) ||
+    metaAdIdCandidate(bag.ad_id) ||
+    metaAdIdCandidate(bag.cf_ad_id) ||
+    ""
+  );
+}
+
+function adsManagerAdUrl(adId) {
+  const id = metaAdIdCandidate(adId);
+  if (!id) return "";
+  return `https://www.facebook.com/adsmanager/manage/ads?selected_ad_ids=${encodeURIComponent(id)}`;
+}
+
+function isAdsManagerLink(url) {
+  return /facebook\.com\/adsmanager|adsmanager\.facebook\.com/i.test(String(url || ""));
+}
+
+function isDriveCriativoLink(url) {
+  return /drive\.google\.com\/(?:file\/d\/|open\?id=)/i.test(String(url || ""));
+}
+
+/** Normaliza utm_content para casar com o nome do arquivo no Drive (sem extensão). */
+function normalizeUtmContentKey(raw) {
+  let s = String(raw == null ? "" : raw).trim();
+  if (!s) return "";
+  s = s.replace(/\.(mp4|mov|webm|m4v|jpg|jpeg|png|webp|gif)$/i, "");
+  return s.replace(/\s+/g, " ").trim();
+}
+
+/** Link do criativo no Google Drive (config/criativos-drive.json), por utm_content. */
+function driveLinkFromUtmContent(utmContent) {
+  const key = normalizeUtmContentKey(utmContent);
+  if (!key) return "";
+  const map =
+    (criativosDriveConfig &&
+      criativosDriveConfig.by_utm_content &&
+      typeof criativosDriveConfig.by_utm_content === "object" &&
+      criativosDriveConfig.by_utm_content) ||
+    {};
+  const direct = map[key];
+  if (direct) return String(direct).trim();
+  const lower = key.toLowerCase();
+  for (const [name, url] of Object.entries(map)) {
+    if (String(name).trim().toLowerCase() === lower) return String(url || "").trim();
+  }
+  return "";
+}
+
+/** Pode trocar o link atual por Drive / Graph / Ads Manager. */
+function canReplaceLinkDaImagem(prevUrl) {
+  const prev = String(prevUrl || "").trim();
+  if (!prev) return true;
+  if (isAdsManagerLink(prev)) return true;
+  if (isDriveCriativoLink(prev)) return true;
+  return false;
+}
+
+function creativeImageFromGraphPayload(payload) {
+  const creative = payload && payload.creative && typeof payload.creative === "object"
+    ? payload.creative
+    : payload && typeof payload === "object"
+      ? payload
+      : {};
+  const story = creative.object_story_spec && typeof creative.object_story_spec === "object"
+    ? creative.object_story_spec
+    : {};
+  const linkData = story.link_data && typeof story.link_data === "object" ? story.link_data : {};
+  const videoData = story.video_data && typeof story.video_data === "object" ? story.video_data : {};
+  const candidates = [
+    creative.image_url,
+    creative.thumbnail_url,
+    linkData.picture,
+    linkData.image_url,
+    videoData.image_url,
+  ];
+  for (const c of candidates) {
+    const url = String(c || "").trim();
+    if (/^https?:\/\//i.test(url)) return url.slice(0, 2000);
+  }
+  return "";
+}
+
+/** Tenta imagem do criativo via Graph (tokens CAPI). Sem permissão → string vazia. */
+async function resolveCreativeImageUrl(env, adId) {
+  const id = metaAdIdCandidate(adId);
+  if (!id) return "";
+  const tokens = [env && env.META_CAPI_TOKEN, env && env.META_CAPI_TOKEN_2]
+    .map((t) => String(t || "").trim())
+    .filter(Boolean);
+  for (const token of tokens) {
+    const url =
+      `https://graph.facebook.com/${META_API_VERSION}/${encodeURIComponent(id)}` +
+      `?fields=creative{image_url,thumbnail_url,object_story_spec}` +
+      `&access_token=${encodeURIComponent(token)}`;
+    const r = await fetch(url).catch(() => null);
+    if (!r || !r.ok) continue;
+    const payload = await r.json().catch(() => null);
+    const img = creativeImageFromGraphPayload(payload);
+    if (img) return img;
+  }
+  return "";
+}
+
+/**
+ * URL clicável do criativo.
+ * Ordem: Drive (utm_content) → imagem Graph (ad_id) → Ads Manager.
+ * Só substitui vazio, Ads Manager ou link Drive antigo.
+ */
+async function resolveLinkDaImagem(env, opts) {
+  const options = opts && typeof opts === "object" ? opts : { adId: opts };
+  const prev = String(options.prevUrl || "").trim();
+  if (prev && !canReplaceLinkDaImagem(prev)) return "";
+
+  const drive = driveLinkFromUtmContent(options.utmContent);
+  if (drive) return drive === prev ? "" : drive;
+
+  const id = metaAdIdCandidate(options.adId);
+  if (!id) return "";
+  const image = await resolveCreativeImageUrl(env, id);
+  if (image) return image === prev ? "" : image;
+  if (prev) return "";
+  return adsManagerAdUrl(id);
+}
+
+function linkDaImagemFromLeadSync(lead) {
+  const drive = driveLinkFromUtmContent(lead && lead.utm_content);
+  if (drive) return drive;
+  const id =
+    metaAdIdCandidate(lead && lead.utm_id) ||
+    metaAdIdCandidate(lead && lead.ad_id);
+  return adsManagerAdUrl(id);
+}
 
 function escapeHtmlOrbit(value) {
   return String(value || "")
@@ -3587,10 +4145,22 @@ function orbitProdutoSelect(raw) {
 function orbitCustomFieldsFromLead(lead) {
   const custom_fields = {};
   for (const [field, key] of Object.entries(ORBIT_FIELDS)) {
+    if (field === "link_da_imagem") continue;
     let val = lead[field];
     if (!val) continue;
     if (field === "norma") val = orbitProdutoSelect(val);
+    if (field === "utm_id") val = metaAdIdCandidate(val) || String(val).trim().slice(0, 80);
     if (val) custom_fields[key] = val;
+  }
+  // ad_id da URL (sem utm_id) também vira cf_utm_id quando couber.
+  if (!custom_fields[ORBIT_FIELDS.utm_id]) {
+    const fromAd = metaAdIdCandidate(lead && lead.ad_id);
+    if (fromAd) custom_fields[ORBIT_FIELDS.utm_id] = fromAd;
+  }
+  // Link clicável do criativo (Ads Manager). meta-natives pode trocar por imagem.
+  if (!custom_fields[ORBIT_FIELDS.link_da_imagem]) {
+    const link = linkDaImagemFromLeadSync(lead);
+    if (link) custom_fields[ORBIT_FIELDS.link_da_imagem] = link;
   }
   return custom_fields;
 }
@@ -3681,6 +4251,8 @@ async function saveToOrbit(lead, env, dest) {
       ORBIT_FIELDS.utm_campaign,
       ORBIT_FIELDS.utm_term,
       ORBIT_FIELDS.utm_content,
+      ORBIT_FIELDS.utm_id,
+      ORBIT_FIELDS.link_da_imagem,
     ];
     const trackingCf = {};
     if (body.custom_fields) {
@@ -3749,6 +4321,10 @@ function webinarMqlCustomFields(lead) {
   if (lead.utm_campaign) cf[ORBIT_FIELDS.utm_campaign] = String(lead.utm_campaign);
   if (lead.utm_term) cf[ORBIT_FIELDS.utm_term] = String(lead.utm_term);
   if (lead.utm_content) cf[ORBIT_FIELDS.utm_content] = String(lead.utm_content);
+  const utmId = metaAdIdCandidate(lead.utm_id) || metaAdIdCandidate(lead.ad_id);
+  if (utmId) cf[ORBIT_FIELDS.utm_id] = utmId;
+  const link = linkDaImagemFromLeadSync(lead);
+  if (link) cf[ORBIT_FIELDS.link_da_imagem] = link;
   return cf;
 }
 
@@ -4211,13 +4787,22 @@ function mqlInscricaoCustomFields(lead) {
   return cf;
 }
 
+/** Origem do card: prioriza canal real (ig / mailchimp). Fallback = crmSource da campanha. */
+function resolveMqlLeadSource(lead, cfg) {
+  const src = String(lead.utm_source || "").trim().toLowerCase();
+  if (src === "ig" || src === "instagram") return "ig";
+  if (src === "facebook" || src === "fb" || src === "meta") return "ig";
+  if (src === "mailchimp" || src === "email") return "mailchimp";
+  return String(cfg && cfg.source ? cfg.source : "site").trim() || "site";
+}
+
 function buildMqlInscricaoPatch(lead, cfg, existingMql, tags) {
   const patch = { tags: mergeLeadTags(existingMql.tags, tags) };
   patch.title = mqlInscricaoTitle(lead, cfg);
   if (lead.nome) patch.contact_name = lead.nome;
   if (lead.telefone) patch.contact_phone = lead.telefone;
   if (lead.empresa) patch.company_name = lead.empresa;
-  if (cfg.source) patch.source = cfg.source;
+  patch.source = resolveMqlLeadSource(lead, cfg);
   if (cfg.notes) {
     const prev = String(existingMql.notes || existingMql.note || "").trim();
     patch.notes =
@@ -4370,16 +4955,24 @@ function appendCrmTag(tags, tag) {
   return { tags: [...names, tag], added: true };
 }
 
-// Mês da Qualidade: inscreve no webinar e grava o link curto. Falha aqui não desfaz o card.
+// Lives com zoomWebinarId (e MQ26 por padrão): inscreve no webinar e grava o link curto.
+// Falha aqui não desfaz o card; aplica zoomErrorTag da campanha.
 async function attachZoomLiveRegistrant(env, headers, leadId, lead) {
   if (!leadId) return { ok: false, reason: "no_lead" };
-  if (!lead || lead.evento !== ZOOM_MQ_EVENT) return { ok: true, skipped: "other_event" };
-  if (Date.now() >= ZOOM_MQ_REGISTER_UNTIL_MS) return { ok: false, reason: "after_event" };
+  const zoomCfg = resolveZoomLiveCampaign(lead && lead.evento);
+  if (!zoomCfg) return { ok: true, skipped: "no_zoom_campaign" };
+  if (zoomCfg.isMq26 && Date.now() >= ZOOM_MQ_REGISTER_UNTIL_MS) {
+    return { ok: false, reason: "after_event" };
+  }
   const email = zoomSignupEmail(lead && lead.email);
   if (!email) return { ok: false, reason: "invalid_email" };
   if (!env.ZOOM_ACCOUNT_ID || !env.ZOOM_CLIENT_ID || !env.ZOOM_CLIENT_SECRET) {
     return { ok: false, reason: "not_configured" };
   }
+  const webinarId = zoomCfg.isMq26
+    ? (env.ZOOM_WEBINAR_ID || zoomCfg.webinarId)
+    : zoomCfg.webinarId;
+  const errorTag = zoomCfg.errorTag || ZOOM_ERROR_TAG;
   let card = null;
   try {
     const get = await fetch(`${ORBIT_BASE}/leads/${leadId}`, { headers });
@@ -4407,7 +5000,7 @@ async function attachZoomLiveRegistrant(env, headers, leadId, lead) {
     const name = splitZoomName((lead && lead.nome) || card.contact_name || email);
     const joinUrl = await addWebinarRegistrant({
       token,
-      webinarId: env.ZOOM_WEBINAR_ID || ZOOM_WEBINAR_ID,
+      webinarId,
       email,
       firstName: name.first_name,
       lastName: name.last_name,
@@ -4418,18 +5011,20 @@ async function attachZoomLiveRegistrant(env, headers, leadId, lead) {
       body: JSON.stringify({ custom_fields: { ...prev, ...zoomLinkFields(leadId, joinUrl) } }),
     });
     if (!res.ok) return { ok: false, reason: "crm_patch" };
-    return { ok: true };
+    return { ok: true, webinarId };
   } catch (err) {
     const code = err && err.body && err.body.code;
     const message = err && err.body && err.body.message;
     console.error("[lead:zoom]", JSON.stringify({
       lead_id: leadId,
+      evento: lead && lead.evento || null,
+      webinar_id: webinarId,
       status: err && err.status || 0,
       code: code || null,
       message: message || null,
     }));
     if (card) {
-      const tagged = appendCrmTag(card.tags, ZOOM_ERROR_TAG);
+      const tagged = appendCrmTag(card.tags, errorTag);
       if (tagged.added) {
         await fetch(`${ORBIT_BASE}/leads/${leadId}`, {
           method: "PATCH",
@@ -4507,7 +5102,7 @@ async function saveToMqlInscricao(lead, env) {
       stage_id: destStageId,
       contact_name: lead.nome || lead.email,
       contact_email: lead.email,
-      source: cfg.source,
+      source: resolveMqlLeadSource(lead, cfg),
       tags,
     };
     if (cfg.notes) body.notes = cfg.notes;
@@ -4599,16 +5194,68 @@ function diagFaturamentoInbound(lead) {
   return FATURAMENTO_INBOUND.has(String(lead && lead.faturamento || "").trim());
 }
 
+/** Faixas do formulário do diagnóstico campanha com mais de 10 colaboradores. */
+const DIAG_FUNCIONARIOS_INBOUND = new Set([
+  "11 a 50",
+  "51 a 100",
+  "101 a 250",
+  "251 a 500",
+  "Mais de 500",
+]);
+
+function diagFuncionariosInbound(lead) {
+  return DIAG_FUNCIONARIOS_INBOUND.has(String(lead && lead.funcionarios || "").trim());
+}
+
+/** Sim + fat ≥ R$ 100 mil + >10 colaboradores → INBOUND (alinhado à seção 7 da Norma). */
+function diagQualificaInbound(lead) {
+  return diagFaturamentoInbound(lead) && diagFuncionariosInbound(lead);
+}
+
+function withExclusiveSdrHorarioTag(tags, lead) {
+  const cleaned = (tags || [])
+    .map(tagName)
+    .filter((t) => t && t !== "SDR_HORARIO_COMERCIAL" && t !== "SDR_FORA_HORARIO");
+  const sdr = siteSdrBwTag(lead);
+  if (sdr) cleaned.push(sdr);
+  return [...new Set(cleaned)];
+}
+
+/** Troca MQL → INBOUND. Confirma no GET; tenta stage_id e depois pipeline+stage. */
+async function crmMoveLeadToInbound(headers, leadId) {
+  const attempts = [
+    { stage_id: ORBIT_STAGE_ID },
+    { pipeline_id: ORBIT_PIPELINE_ID, stage_id: ORBIT_STAGE_ID },
+  ];
+  let lastErr = "";
+  for (const body of attempts) {
+    const move = await fetch(`${ORBIT_BASE}/leads/${leadId}`, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify(body),
+    }).catch(() => null);
+    if (!move || !move.ok) {
+      lastErr = move ? await move.text().catch(() => "") : "fetch_failed";
+      continue;
+    }
+    const full = await crmReadLead(headers, leadId);
+    if (full && full.pipeline_id === ORBIT_PIPELINE_ID) {
+      return { ok: true, moved: true, pipeline_id: ORBIT_PIPELINE_ID, stage_id: full.stage_id || ORBIT_STAGE_ID };
+    }
+    lastErr = "stage_patch_ok_but_pipeline_unchanged";
+  }
+  return { ok: false, moved: false, error: String(lastErr).slice(0, 180) };
+}
+
 // Diagnóstico de campanha: o cadastro nasce no MQL.
-// Sim grava pediu-contato (em qualquer faixa). Não grava diag-sem-contato.
-// Sim com faturamento acima de R$ 100 mil vai ao INBOUND.
-// Até R$ 100 mil, e o Não, permanecem no MQL.
-// Troca de funil: segundo PATCH só com stage_id do destino.
+// Sim grava pediu-contato (em qualquer faixa). Não: diag-sem-contato.
+// Sim + fat ≥ R$ 100 mil + >10 colaboradores → INBOUND (+ SDR_HORARIO_*).
+// Demais Sim e o Não permanecem no MQL.
 async function routeDiagnosticoContato(lead, env, querContato) {
   const token = env.ORBIT_CRM_API_KEY;
   if (!token) return { ok: false, reason: "not_configured" };
   const headers = { "content-type": "application/json", authorization: "Bearer " + token, accept: "application/json" };
-  const moverInbound = Boolean(querContato) && diagFaturamentoInbound(lead);
+  const moverInbound = Boolean(querContato) && diagQualificaInbound(lead);
   const note = String(lead.mensagem || "").trim() || (querContato
     ? "Pediu contato para resolver o gargalo do diagnóstico."
     : "Viu o diagnóstico e não pediu contato.");
@@ -4634,11 +5281,21 @@ async function routeDiagnosticoContato(lead, env, querContato) {
       const full = await crmReadLead(headers, card.id) || card;
       let notes = appendUniqueNote(full.notes || full.note, note);
       const patch = {};
-      if (tag) patch.tags = mergeLeadTags(full.tags, diagContatoTags(tag, lead.pagina));
+      let nextTags = mergeLeadTags(full.tags, diagContatoTags(tag, lead.pagina));
+      if (moverInbound) nextTags = withExclusiveSdrHorarioTag(nextTags, lead);
+      if (tag || moverInbound) patch.tags = nextTags;
       if (querContato) {
         notes = appendUniqueNote(notes, diagQualificacaoNota(lead));
         if (!moverInbound) {
-          notes = appendUniqueNote(notes, "Faturamento mensal até R$ 100 mil. Permanece no MQL.");
+          notes = appendUniqueNote(
+            notes,
+            "Não qualificou para INBOUND (faturamento até R$ 100 mil ou até 10 colaboradores). Permanece no MQL.",
+          );
+        } else {
+          notes = appendUniqueNote(
+            notes,
+            "Qualificado no diagnóstico (≥ R$ 100 mil e >10 colaboradores). Movido ao INBOUND.",
+          );
         }
         const extra = diagQualificacaoFields(lead);
         if (Object.keys(extra).length) {
@@ -4663,18 +5320,13 @@ async function routeDiagnosticoContato(lead, env, querContato) {
         return { ok: false, error: e.slice(0, 180), lead_id: card.id };
       }
       if (movePipeline) {
-        // Troca de funil: só stage_id do destino. pipeline_id no PATCH é ignorado.
-        const move = await fetch(`${ORBIT_BASE}/leads/${card.id}`, {
-          method: "PATCH",
-          headers,
-          body: JSON.stringify({ stage_id: ORBIT_STAGE_ID }),
-        });
-        if (!move.ok) {
-          const e = await move.text().catch(() => "");
-          return { ok: false, error: e.slice(0, 180), lead_id: card.id, moved: false };
+        const moved = await crmMoveLeadToInbound(headers, card.id);
+        if (!moved.ok) {
+          return { ok: false, error: moved.error || "move_failed", lead_id: card.id, moved: false };
         }
+        return { ok: true, lead_id: card.id, moved: true };
       }
-      return { ok: true, lead_id: card.id, moved: movePipeline };
+      return { ok: true, lead_id: card.id, moved: false, already_inbound: full.pipeline_id === ORBIT_PIPELINE_ID };
     }
 
     if (moverInbound) {
@@ -5062,6 +5714,9 @@ const SAIDA_PAGINAS = new Set([
   "/consultoria/iso-9001-lp-v3",
   "/consultoria/pbqp-h-lp-v3",
   "/consultoria/iso-27001-lp-v3",
+  "/consultoria/iso-9001-lp-v4",
+  "/consultoria/pbqp-h-lp-v4",
+  "/consultoria/iso-27001-lp-v4",
   "https://iso9001.templum.com.br",
   "https://iso9001.templum.com.br/diagnostico",
 ]);

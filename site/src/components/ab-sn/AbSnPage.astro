@@ -4,16 +4,22 @@
  * Mesma ordem de secoes, imagens CDN Framer, CTA abre modal.
  */
 import LeadForm from "../LeadForm.astro";
+import SaidaPesquisa from "../SaidaPesquisa.astro";
 
 const { d } = Astro.props;
 const isPbqp = d.variant === "pbqp";
 const temMotivos = Array.isArray(d.motivos) && d.motivos.length > 0;
 const temBeneficios = Array.isArray(d.beneficios) && d.beneficios.length > 0;
 const temCase = !!(d.caseVideo && d.caseVideo.youtube);
+const temCaseDestaque = !!(d.caseDestaque && d.caseDestaque.title);
 const temPreco = !!(d.preco && (d.preco.titleHtml || d.preco.title));
 const coberturaAntes = !!d.coberturaAntesPorQue;
 const logos = Array.isArray(d.logos) ? d.logos : [];
 const reviews = Array.isArray(d.reviews) ? d.reviews : [];
+const heroCta = d.heroCta || d.cta;
+/** Teste Ads: form completo antes do WA. Sem atalho / botão fixo na LP. */
+const whatsappAposForm = d.whatsappAposForm === true;
+const mostraWhatsappNaLp = !whatsappAposForm;
 
 const arrow =
   '<svg class="ab-btn__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -43,7 +49,7 @@ const finalImgCss = framer(d.finalImg, 900);
         </h1>
         <p class="ab-hero__sub" set:html={d.heroSubHtml} />
         <button type="button" class="ab-btn" data-abre-form data-cta-pos="hero">
-          <span>{d.cta}</span><Fragment set:html={arrow} />
+          <span>{heroCta}</span><Fragment set:html={arrow} />
         </button>
       </div>
       <div class="ab-hero__media">
@@ -88,6 +94,19 @@ const finalImgCss = framer(d.finalImg, 900);
     </div>
   </section>
 
+  {temCaseDestaque ? (
+    <section class="lv-case" aria-label={d.caseDestaque.eyebrow || "Case"}>
+      <div class="ab-wrap">
+        <div class="lv-case__box">
+          {d.caseDestaque.eyebrow ? <p class="lv-case__eyebrow">{d.caseDestaque.eyebrow}</p> : null}
+          <h2 class="lv-case__t">{d.caseDestaque.title}</h2>
+          {d.caseDestaque.body ? <p class="ab-p">{d.caseDestaque.body}</p> : null}
+          {d.caseDestaque.fonte ? <p class="lv-case__fonte">{d.caseDestaque.fonte}</p> : null}
+        </div>
+      </div>
+    </section>
+  ) : null}
+
   <!-- 4. REVIEWS -->
   <section class="ab-reviews" id="depoimentos">
     <div class="ab-wrap">
@@ -103,7 +122,15 @@ const finalImgCss = framer(d.finalImg, 900);
               <blockquote>{r.quote}</blockquote>
               <figcaption>
                 {r.avatar ? (
-                  <img class="ab-review__avatar" src={framer(r.avatar, 112)} alt="" width="56" height="56" loading="lazy" decoding="async" />
+                  <img
+                    class="ab-review__avatar"
+                    src={framer(r.avatar, 112)}
+                    alt={r.name ? `Foto de ${r.name}` : ""}
+                    width="56"
+                    height="56"
+                    loading="lazy"
+                    decoding="async"
+                  />
                 ) : null}
                 <span class="ab-review__who">
                   <strong>{r.name}</strong>
@@ -153,7 +180,15 @@ const finalImgCss = framer(d.finalImg, 900);
     <div class="ab-marquee" aria-label="Clientes">
       <div class="ab-marquee__track">
         {[...logos, ...logos].map((src, i) => (
-          <img src={framer(src, 280)} alt="" width="140" height="64" loading="lazy" decoding="async" aria-hidden={i >= logos.length ? "true" : undefined} />
+          <img
+            src={framer(src, 280)}
+            alt={i >= logos.length ? "" : "Logo de cliente da Templum"}
+            width="140"
+            height="64"
+            loading="lazy"
+            decoding="async"
+            aria-hidden={i >= logos.length ? "true" : undefined}
+          />
         ))}
       </div>
     </div>
@@ -402,25 +437,43 @@ const finalImgCss = framer(d.finalImg, 900);
         cargo={true}
         faturamento={true}
         labelEmpresa={d.labelEmpresa}
-        whatsapp={true}
+        empresaObrigatoria={whatsappAposForm}
+        whatsapp={mostraWhatsappNaLp}
         whatsappNorma={d.norma}
         whatsappLinha={d.wppLinha}
-        whatsappFixo={true}
+        whatsappFixo={mostraWhatsappNaLp}
       />
     </div>
   </dialog>
 </div>
+
+<SaidaPesquisa norma={d.norma} oferta="proposta" />
 
 <script is:inline>
   (function () {
     var dlg = document.getElementById("tpl-lead-modal");
     function openModal() {
       if (!dlg) return;
-      try { dlg.showModal(); } catch (_) { dlg.setAttribute("open", ""); }
+      if (typeof dlg.showModal === "function") {
+        try {
+          // Se já estiver aberto como não modal (atributo open), showModal lança.
+          if (dlg.open && !(dlg.matches && dlg.matches(":modal"))) {
+            try { dlg.close(); } catch (_) { dlg.removeAttribute("open"); }
+          }
+          if (!dlg.open) dlg.showModal();
+          return;
+        } catch (_) {}
+      }
+      dlg.setAttribute("open", "");
     }
     function closeModal() {
       if (!dlg) return;
-      try { dlg.close(); } catch (_) { dlg.removeAttribute("open"); }
+      try {
+        if (dlg.open) dlg.close();
+        else dlg.removeAttribute("open");
+      } catch (_) {
+        dlg.removeAttribute("open");
+      }
     }
     document.addEventListener("click", function (e) {
       var t = e.target;
@@ -661,6 +714,34 @@ const finalImgCss = framer(d.finalImg, 900);
 
   /* METRICS */
   .ab-metrics { padding-block: 24px 96px; }
+  .lv-case { padding: 48px 0 56px; }
+  .lv-case__box {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 28px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    border-top: 5px solid var(--ab-orange);
+  }
+  .lv-case__eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ab-orange);
+    margin: 0 0 6px;
+  }
+  .lv-case__t {
+    font-size: clamp(22px, 2.4vw, 24px);
+    line-height: 1.25;
+    margin: 0 0 10px;
+  }
+  .lv-case__fonte {
+    font-size: 12px;
+    opacity: 0.7;
+    margin: 12px 0 0;
+  }
   .ab-metrics__card {
     display: grid;
     gap: 32px;
@@ -1232,6 +1313,8 @@ const finalImgCss = framer(d.finalImg, 900);
     background: #fefefe;
     color: var(--ab-ink);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+    /* Acima do hero (z-index:2) mesmo no fallback sem top layer */
+    z-index: 10000;
   }
   .ab-modal:not([open]) { display: none; }
   .ab-modal::backdrop { background: rgba(10, 10, 12, 0.62); }

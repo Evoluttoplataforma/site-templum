@@ -19,7 +19,7 @@ const c = norma.color || "var(--orange)";
 const heroGarantia = d.hero.garantia || d.garantiaPadrao;
 const h1 = experimentoH1("sassmaq40");
 const formTitulo = "Fale agora com um especialista SASSMAQ 4.0";
-const formSub = "Sem compromisso. Resposta em até 24h.";
+const formSub = "Preencha nome, e-mail, telefone e empresa. Em seguida você pode seguir pelo WhatsApp.";
 const formCta = "Solicitar proposta";
 const wppLinha = "Olá! Vim pelo site da Templum e quero saber sobre o SASSMAQ 4.0.";
 const ctaCurto = "Solicitar proposta";
@@ -122,7 +122,7 @@ const pageSchemas = [
           <a href="#prazo" class="cs-scroll-hint" aria-label="Role para ver mais"><iconify-icon icon="solar:alt-arrow-down-bold"></iconify-icon></a>
         </div>
         <div class="cs-hero-form" id="form">
-          <LeadForm norma={norma.nome} titulo={formTitulo} sub={formSub} cta={formCta} obrigado="/consultoria/sassmaq-obrigado" whatsapp={true} whatsappNorma="SASSMAQ 4.0" whatsappLinha={wppLinha} whatsappFixo={true} />
+          <LeadForm norma={norma.nome} titulo={formTitulo} sub={formSub} cta={formCta} obrigado="/consultoria/sassmaq-obrigado" empresaObrigatoria={true} whatsapp={false} whatsappNorma="SASSMAQ 4.0" whatsappLinha={wppLinha} whatsappFixo={false} />
         </div>
       </div>
     </section>
@@ -287,7 +287,7 @@ const pageSchemas = [
             ))}
           </ul>
         </div>
-        <LeadForm norma={norma.nome} titulo={formTitulo} sub={formSub} cta={formCta} obrigado="/consultoria/sassmaq-obrigado" whatsapp={true} whatsappNorma="SASSMAQ 4.0" whatsappLinha={wppLinha} />
+        <LeadForm norma={norma.nome} titulo={formTitulo} sub={formSub} cta={formCta} obrigado="/consultoria/sassmaq-obrigado" empresaObrigatoria={true} whatsapp={false} whatsappNorma="SASSMAQ 4.0" whatsappLinha={wppLinha} whatsappFixo={false} />
       </div>
     </section>
   </div>

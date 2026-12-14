@@ -148,8 +148,12 @@ const allSchemas = schemas;
           if (typeof window.__loadMetaPixel === "function") window.__loadMetaPixel();
           if (typeof window.__loadOaiq === "function") window.__loadOaiq();
           if (typeof window.__loadDstrack === "function") window.__loadDstrack();
+          // Ads LPs: GTM/TikTok/AW conta antiga só aqui (não no <head> imediato).
+          if (typeof window.__loadGtmAdsAntiga === "function") window.__loadGtmAdsAntiga();
         }
         window.__tplBootTracking = boot;
+        // 1º gesto OU ocioso ~6 s após load (fora da janela típica do Lighthouse).
+        // NÃO forçar em 2,5 s: isso empilhava GTM+Meta+TikTok+dstrack no meio do lab.
         var evs = ["pointerdown","touchstart","keydown","scroll","mousemove"];
         var opts = { once: true, passive: true, capture: true };
         function once(){ evs.forEach(function(e){ window.removeEventListener(e, once, opts); }); boot(); }
@@ -218,31 +222,38 @@ const allSchemas = schemas;
             };
           })();
         </script>
-        <script is:inline>
-          (function (w, d, s, l, i) {
-            w[l] = w[l] || [];
-            w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-            var f = d.getElementsByTagName(s)[0],
-              j = d.createElement(s),
-              dl = l != "dataLayer" ? "&l=" + l : "";
-            j.async = true;
-            j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
-            f.parentNode.insertBefore(j, f);
-          })(window, document, "script", "dataLayer", "GTM-WC3P2SNP");
-        </script>
-        <script is:inline>
+        <script is:inline define:vars={{ abSnPerf }}>
           // Conta antiga (995-175-0345). Conversão de lead no /obrigado (extraSendTo).
+          // Em LPs Ads (abSnPerf): GTM/TikTok/AW sobem no boot (gesto ou ocioso
+          // ~6 s pós-load), fora do caminho crítico. dataLayer/gtag prontos desde já.
           window.__tplAdsContaAntiga = true;
           window.dataLayer = window.dataLayer || [];
           window.gtag = window.gtag || function () { dataLayer.push(arguments); };
-          if (!window.__tplAdsAntigaCfg) {
-            window.__tplAdsAntigaCfg = true;
-            var adsAntiga = document.createElement("script");
-            adsAntiga.async = true;
-            adsAntiga.src = "https://www.googletagmanager.com/gtag/js?id=AW-1065643610";
-            document.head.appendChild(adsAntiga);
-            gtag("js", new Date());
-            gtag("config", "AW-1065643610", { allow_enhanced_conversions: true });
+          window.__loadGtmAdsAntiga = function () {
+            if (window.__tplGtmAdsAntigaLoaded) return;
+            window.__tplGtmAdsAntigaLoaded = true;
+            (function (w, d, s, l, i) {
+              w[l] = w[l] || [];
+              w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+              var f = d.getElementsByTagName(s)[0],
+                j = d.createElement(s),
+                dl = l != "dataLayer" ? "&l=" + l : "";
+              j.async = true;
+              j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+              f.parentNode.insertBefore(j, f);
+            })(window, document, "script", "dataLayer", "GTM-WC3P2SNP");
+            if (!window.__tplAdsAntigaCfg) {
+              window.__tplAdsAntigaCfg = true;
+              var adsAntiga = document.createElement("script");
+              adsAntiga.async = true;
+              adsAntiga.src = "https://www.googletagmanager.com/gtag/js?id=AW-1065643610";
+              document.head.appendChild(adsAntiga);
+              gtag("js", new Date());
+              gtag("config", "AW-1065643610", { allow_enhanced_conversions: true });
+            }
+          };
+          if (!abSnPerf) {
+            window.__loadGtmAdsAntiga();
           }
         </script>
       </>

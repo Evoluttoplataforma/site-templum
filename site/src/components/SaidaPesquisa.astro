@@ -310,8 +310,13 @@ const sxCopia = copiaSaida(oferta === "proposta" ? "proposta" : "");
     e.preventDefault();
     track("saida_volta_form", { motivo: state.motivo, page: location.pathname });
     close("cta");
-    var el = document.getElementById("form") || document.getElementById("contato") || document.getElementById("proposta") || document.getElementById("lead-form");
-    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    var abre = document.querySelector("[data-abre-form]");
+    if (abre) {
+      try { abre.click(); } catch (_) {}
+    } else {
+      var el = document.getElementById("form") || document.getElementById("contato") || document.getElementById("proposta") || document.getElementById("lead-form");
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
     var input = document.querySelector("form[data-trk-event='lead'] input[name='nome'], form[data-trk-event='lead'] input[name='name']");
     if (input) setTimeout(function () { input.focus(); }, 400);
   });
@@ -370,7 +375,7 @@ const sxCopia = copiaSaida(oferta === "proposta" ? "proposta" : "");
   .sx-overlay {
     position: fixed;
     inset: 0;
-    z-index: 1200;
+    z-index: 11000;
     background: rgba(24, 25, 27, 0.62);
     display: flex;
     align-items: center;
