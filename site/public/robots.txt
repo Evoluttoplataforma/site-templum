@@ -22,6 +22,7 @@ Allow: /
 # campanha (/ab/, /ab-sn/, /certificado/ e /consultoria/*-lp*), que testam copy
 # e não devem ser a fonte citada. As LPs também têm meta robots noindex.
 # Um grupo nomeado ignora o grupo *, por isso os Disallow se repetem aqui.
+# Meta-ExternalFetcher (busca a pedido do usuário) fica na regra geral.
 User-agent: GPTBot
 User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
@@ -32,6 +33,7 @@ User-agent: Claude-Web
 User-agent: PerplexityBot
 User-agent: Perplexity-User
 User-agent: Meta-WebIndexer
+User-agent: Meta-ExternalAgent
 User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: Amazonbot
