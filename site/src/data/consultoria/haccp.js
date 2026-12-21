@@ -5,7 +5,7 @@ export default {
   slug: "haccp",
   hero: {
     titulo: ["Do diagnóstico à certificação HACCP — com consultores experientes e ", "tecnologia", " que acelera cada etapa."],
-    sub: "A Templum conduz a implementação, com garantia de 200% em contrato.",
+    sub: "Certificamos sua empresa com garantia em contrato.",
     preco: "",
   },
   paraQuem: [

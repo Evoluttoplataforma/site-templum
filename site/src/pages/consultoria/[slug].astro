@@ -32,21 +32,26 @@ const norma = normas.find((n) => n.slug === slug) || {};
 const c = norma.color || "var(--orange)";
 const foto = `/assets/img/consultoria/${slug}.webp`;
 const heroGarantia = d.hero.garantia || d.garantiaPadrao;
+// Textos só das páginas canônicas (os dados são compartilhados com as LPs de Ads, que mudam uma por vez).
+const heroSub = d.hero.sub === "Certificamos sua empresa com garantia em contrato." ? "A Templum conduz a implementação, com garantia de 200% em contrato." : d.hero.sub;
+const porques = (d.porques || []).map((p) => (p.t === "Garantia real" ? { ...p, d: "Se a sua empresa passar por todos os processos e ainda assim não certificar, devolvemos o dobro do investimento." } : p));
+const stats = (d.stats || []).map((s) => ({ ...s, label: s.label.replace("+150 avaliações", "+200 avaliações") }));
 const heroChips = d.hero.chips || d.chipsPadrao || [];
 // meta description ÚNICA por norma (evita duplicate meta description entre as consultorias)
-const metaDesc = `Consultoria ${norma.nome} com a Templum${norma.categoria ? " — " + norma.categoria : ""}: a Templum conduz a implementação com método próprio, 100% online. Garantia de 200% em contrato: se passar por todos os processos e não certificar, devolvemos o dobro.`;
+const metaDesc = `Consultoria ${norma.nome} com a Templum${norma.categoria ? " — " + norma.categoria : ""}: a Templum conduz a implementação com método próprio, 100% online e garantia de 200% (certifique ou devolvemos o dobro).`;
 
 // --- JSON-LD: Service + BreadcrumbList + FAQPage (AIEO/GEO) ---
 const SITE = (Astro.site?.href || "https://templum.com.br/").replace(/\/$/, "");
 const oferta = ofertaDe(slug);
-const faqItems = [...(oferta ? faqOferta(oferta) : []), ...((d.detalhes && d.detalhes.faq) || [])];
+// Com preço e prazo oficiais, a pergunta antiga de prazo ("depende") sai da página canônica; nas LPs ela continua.
+const faqItems = [...(oferta ? faqOferta(oferta) : []), ...((d.detalhes && d.detalhes.faq) || []).filter((f) => !(oferta && f.q === "Quanto tempo leva para conseguir a certificação?"))];
 const pageSchemas = [
   {
     "@context": "https://schema.org",
     "@type": "Service",
     name: `Consultoria ${norma.nome}`,
     serviceType: `Consultoria para certificação ${norma.nome}`,
-    description: d.hero.sub,
+    description: heroSub,
     category: norma.categoria,
     provider: { "@id": `${SITE}/#organization` },
     areaServed: { "@type": "Country", name: "Brasil" },
@@ -85,7 +90,7 @@ if (faqItems.length) {
         <div class="cs-hero-text">
           <span class="tag-pill tag-pill--glow">Consultoria · {norma.categoria}</span>
           <h1 class="cs-title">{d.hero.titulo[0]}<span class="cs-hl">{d.hero.titulo[1]}</span>{d.hero.titulo[2]}</h1>
-          <p class="cs-sub">{d.hero.sub}</p>
+          <p class="cs-sub">{heroSub}</p>
           {oferta && <div class="cs-price"><iconify-icon icon="solar:tag-price-bold"></iconify-icon> {precoCurto(oferta)} · certificadora à parte</div>}
           <p class="cs-guarantee"><iconify-icon icon="solar:shield-check-bold"></iconify-icon> {heroGarantia}</p>
           <a href="#form" class="btn btn--primary btn--block cs-hero-cta" data-cta="cta_hero_form">Falar com especialista <iconify-icon icon="solar:arrow-right-linear"></iconify-icon></a>
@@ -155,7 +160,7 @@ if (faqItems.length) {
       <div class="container lg">
         <div class="section-header"><span class="tag-pill tag-pill--glow">Por que a Templum</span><h2>Segurança, experiência e <em class="accent">garantia em contrato</em></h2></div>
         <div class="why-grid">
-          {d.porques.map((p) => <div class="why-card reveal"><span class="why-ico"><iconify-icon icon={p.icon}></iconify-icon></span><h3>{p.t}</h3><p>{p.d}</p></div>)}
+          {porques.map((p) => <div class="why-card reveal"><span class="why-ico"><iconify-icon icon={p.icon}></iconify-icon></span><h3>{p.t}</h3><p>{p.d}</p></div>)}
         </div>
       </div>
     </section>
@@ -180,7 +185,7 @@ if (faqItems.length) {
       <div class="container xl">
         <div class="section-header"><span class="tag-pill">Empresas fortalecidas pela Templum</span><h2>Resultados que <em class="accent">comprovam</em></h2></div>
         <div class="numbers-grid cs-stats">
-          {d.stats.map((s) => <div class="number-card reveal"><div class="value"><em>{s.num}</em></div><div class="label">{s.label}</div></div>)}
+          {stats.map((s) => <div class="number-card reveal"><div class="value"><em>{s.num}</em></div><div class="label">{s.label}</div></div>)}
         </div>
       </div>
     </section>
@@ -197,7 +202,7 @@ if (faqItems.length) {
     </section>
 
     <!-- DEPOIMENTOS EM VÍDEO + NOTA GOOGLE (claro) -->
-    <Testimonials nota="4,9" />
+    <Testimonials avaliacoes="+200" nota="4,9" />
 
     <!-- DEPOIMENTOS EM TEXTO (cards laranja) -->
     <DepoimentosTexto />

@@ -5,7 +5,7 @@ export default {
   slug: "iso-42001",
   hero: {
     titulo: ["Do diagnóstico à certificação ISO 42001: a ", "inteligência artificial", " da sua empresa sob governança."],
-    sub: "A Templum conduz a implementação, com garantia de 200% em contrato.",
+    sub: "Certificamos sua empresa com garantia em contrato.",
     preco: "",
   },
   paraQuem: [
@@ -24,6 +24,7 @@ export default {
       { q: "Minha empresa só usa IA de terceiros. Ainda assim preciso da 42001?", a: "Sim, e esse é o caso mais comum. A norma se aplica a quem desenvolve, fornece ou usa sistemas de IA. Se a sua empresa roda um copiloto no atendimento, um modelo de score, uma triagem de currículos ou qualquer ferramenta de IA sobre dado de cliente, a responsabilidade pelo resultado é sua, não do fornecedor." },
       { q: "Qual a diferença entre a ISO 42001 e a ISO 27001?", a: "A 27001 protege a informação: confidencialidade, integridade e disponibilidade. A 42001 governa a decisão que a IA toma com essa informação: viés, explicabilidade, impacto sobre pessoas e sociedade, supervisão humana. São complementares: quem já tem a 27001 aproveita boa parte da estrutura e certifica a 42001 em menos tempo." },
       { q: "A ISO 42001 ajuda no Marco Legal da IA e no EU AI Act?", a: "Ajuda, e muito. A norma organiza exatamente as evidências que essas regulações cobram: inventário de sistemas de IA, avaliação de risco e de impacto, documentação técnica, supervisão humana e rastreabilidade. Quem já tem o sistema de gestão rodando chega na regulação com o dever de casa feito, e não correndo atrás." },
+      { q: "Quanto tempo leva para conseguir a certificação?", a: "Depende do tamanho da empresa, de quantos sistemas de IA estão no escopo e da maturidade atual. No diagnóstico inicial apresentamos um cronograma realista. O método e a plataforma Templum OS encurtam o caminho." },
       { q: "Preciso ter time de dados ou cientistas de IA?", a: "Não. Conduzimos a implementação e elaboramos os documentos. O envolvimento de quem cuida de TI, dados ou jurídico ajuda a mapear os sistemas, mas não é pré-requisito para começar." },
       { q: "A certificação é mesmo garantida por contrato?", a: "Sim. Se você concluir todas as etapas do método e ainda assim não certificar, devolvemos 200% do investimento." },
       { q: "E se eu não passar na auditoria?", a: "Acompanhamos a auditoria do início ao fim e tratamos eventuais não-conformidades até a certificação, coberto pela garantia." },
