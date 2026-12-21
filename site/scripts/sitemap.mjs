@@ -1,6 +1,6 @@
 // Gera dist/sitemap.xml varrendo as páginas HTML construídas.
 // Roda após `astro build` (ver package.json). À prova de versão do Astro.
-import { readdirSync, statSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,7 +18,17 @@ function walk(dir) {
   return out;
 }
 
+// Páginas com meta robots noindex (LPs de campanha, obrigado) ou que só
+// redirecionam (meta refresh) não entram no sitemap.
+const NOINDEX = /<meta\s+name=["']robots["'][^>]*content=["'][^"']*noindex/i;
+const REFRESH = /<meta\s+http-equiv=["']refresh["']/i;
+function indexable(file) {
+  const html = readFileSync(file, "utf8");
+  return !NOINDEX.test(html) && !REFRESH.test(html);
+}
+
 const urls = walk(DIST)
+  .filter(indexable)
   .map((f) => "/" + relative(DIST, f).replace(/index\.html$/, "").replace(/\\/g, "/").replace(/\/$/, ""))
   .map((u) => (u === "" ? "/" : u))
   .filter((u) => !EXCLUDE.some((e) => u === e || u.startsWith(e + "/")))

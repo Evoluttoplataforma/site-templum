@@ -17,47 +17,33 @@ Allow: /
 User-agent: Mediapartners-Google
 Allow: /
 
-# Crawlers de IA — liberados explicitamente (citação em ChatGPT/Perplexity/Gemini/etc.)
+# Crawlers de IA: liberados no site institucional e no blog (citação em
+# ChatGPT, Perplexity, Gemini, Claude, Meta AI etc.). Ficam fora só as LPs de
+# campanha (/ab/, /ab-sn/, /certificado/ e /consultoria/*-lp*), que testam copy
+# e não devem ser a fonte citada. As LPs também têm meta robots noindex.
+# Um grupo nomeado ignora o grupo *, por isso os Disallow se repetem aqui.
 User-agent: GPTBot
-Allow: /
-
 User-agent: OAI-SearchBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
 User-agent: ClaudeBot
-Allow: /
-
 User-agent: Claude-SearchBot
-Allow: /
-
 User-agent: Claude-User
-Allow: /
-
 User-agent: Claude-Web
-Allow: /
-
 User-agent: PerplexityBot
-Allow: /
-
+User-agent: Perplexity-User
+User-agent: Meta-WebIndexer
 User-agent: Google-Extended
-Allow: /
-
 User-agent: Applebot-Extended
-Allow: /
-
 User-agent: Amazonbot
-Allow: /
-
 User-agent: Bytespider
-Allow: /
-
 User-agent: CCBot
-Allow: /
-
 User-agent: FacebookBot
 Allow: /
+Disallow: /design-system
+Disallow: /saida-ads
+Disallow: /ab/
+Disallow: /ab-sn/
+Disallow: /certificado/
+Disallow: /consultoria/*-lp
 
 Sitemap: https://templum.com.br/sitemap.xml
