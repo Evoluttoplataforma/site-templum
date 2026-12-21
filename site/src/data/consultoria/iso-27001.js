@@ -5,7 +5,7 @@ export default {
   slug: "iso-27001",
   hero: {
     titulo: ["Do diagnóstico à certificação ISO 27001 — com consultores experientes e ", "tecnologia", " que acelera cada etapa."],
-    sub: "Certificamos sua empresa com garantia em contrato.",
+    sub: "A Templum conduz a implementação, com garantia de 200% em contrato.",
     preco: "",
   },
   paraQuem: [
@@ -20,7 +20,6 @@ export default {
     titulo: "A ISO 27001 em detalhes",
     sub: "Segurança da informação para empresas que tratam dados críticos e querem confiança do mercado.",
     faq: [
-      { q: "Quanto tempo leva para conseguir a certificação?", a: "Depende do tamanho e da maturidade da empresa. No diagnóstico inicial apresentamos um cronograma realista — o método e a plataforma Templum OS encurtam o caminho." },
       { q: "Preciso ter equipe de TI interna?", a: "Não necessariamente. Conduzimos a implementação e elaboramos os documentos; o envolvimento da TI ajuda, mas não é pré-requisito." },
       { q: "A certificação é mesmo garantida por contrato?", a: "Sim. Se você concluir todas as etapas do método e ainda assim não certificar, devolvemos 200% do investimento." },
       { q: "E se eu não passar na auditoria?", a: "Acompanhamos a auditoria do início ao fim e tratamos eventuais não-conformidades até a certificação — coberto pela garantia." },

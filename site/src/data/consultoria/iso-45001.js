@@ -5,7 +5,7 @@ export default {
   slug: "iso-45001",
   hero: {
     titulo: ["Do diagnóstico à certificação ISO 45001 — com consultores experientes e ", "tecnologia", " que acelera cada etapa."],
-    sub: "Certificamos sua empresa com garantia em contrato.",
+    sub: "A Templum conduz a implementação, com garantia de 200% em contrato.",
     preco: "",
   },
   paraQuem: [

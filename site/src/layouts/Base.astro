@@ -47,10 +47,21 @@ const orgSchema = {
   image: `${SITE}/assets/og/templum-og.jpg`,
   description: orgDescription,
   slogan: "Certificação ISO com garantia de 200%",
+  foundingDate: "1994",
+  taxID: "00.198.308/0001-93",
+  telephone: "+55-19-4040-2157",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "R. Elvino Silva, 285 - Vila Brandina",
+    addressLocality: "Campinas",
+    addressRegion: "SP",
+    addressCountry: "BR",
+  },
+  hasMap: "https://maps.google.com/?cid=4867202691432219235",
   areaServed: { "@type": "Country", name: "Brasil" },
   knowsAbout: [
     "ISO 9001", "ISO 14001", "ISO 27001", "ISO 45001", "ISO 37001", "PBQP-H",
-    "FSSC 22000", "HACCP", "ESG", "SGI", "SASSMAQ", "LGPD",
+    "ISO 42001", "FSSC 22000", "HACCP", "ESG", "SGI", "SASSMAQ", "LGPD", "PQTA", "GERIC Caixa",
     "Certificação ISO", "Auditoria interna", "Sistema de gestão",
   ],
   contactPoint: {
@@ -64,6 +75,7 @@ const orgSchema = {
     "https://www.instagram.com/templumconsultoria/",
     "https://www.linkedin.com/company/templum-consultoria-online",
     "https://www.youtube.com/@templumcertifica",
+    "https://maps.google.com/?cid=4867202691432219235",
   ],
 };
 const websiteSchema = {

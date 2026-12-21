@@ -8,7 +8,7 @@ export const baseConsultoria = {
     { num: "+2.000", label: "clientes certificados" },
     { num: "+1,5 mi", label: "de interações com especialistas" },
     { num: "R$ 3,3 bi", label: "em ganhos gerados aos clientes" },
-    { num: "4,9/5", label: "com base em +150 avaliações verificadas" },
+    { num: "4,9/5", label: "com base em +200 avaliações verificadas" },
   ],
   passos: [
     { t: "Cronograma sob medida", d: "Calculamos seu cronograma conforme o diagnóstico da empresa e estruturamos o passo a passo para atender os requisitos." },
@@ -21,7 +21,7 @@ export const baseConsultoria = {
   ],
   porques: [
     { icon: "solar:medal-star-bold", t: "Experiência comprovada", d: "Mais de 30 anos atuando exclusivamente com sistemas de gestão." },
-    { icon: "solar:shield-check-bold", t: "Garantia real", d: "Devolvemos o dobro do investimento se a sua empresa não conquistar o certificado." },
+    { icon: "solar:shield-check-bold", t: "Garantia real", d: "Se a sua empresa passar por todos os processos e ainda assim não certificar, devolvemos o dobro do investimento." },
     { icon: "solar:hand-heart-bold", t: "Apoio total", d: "Do diagnóstico à auditoria externa, acompanhamos cada fase do processo." },
   ],
   cobertura: "De onde você estiver, a Templum chega. Mais de 8.000 contratos em todo o Brasil, Portugal e África, sem deslocamento, sem custo extra.",

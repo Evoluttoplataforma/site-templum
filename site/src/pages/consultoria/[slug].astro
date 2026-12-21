@@ -8,6 +8,7 @@ import ClientLogos from "../../components/ClientLogos.astro";
 import LeadForm from "../../components/LeadForm.astro";
 import SaidaPesquisa from "../../components/SaidaPesquisa.astro";
 import { normas } from "../../data/normas.js";
+import { ofertaDe, precoCurto, fraseModelo, faqOferta, GARANTIA, RESSALVA_PRAZO } from "../../data/oferta.js";
 
 const dataModules = import.meta.glob("../../data/consultoria/*.js", { eager: true });
 
@@ -33,11 +34,12 @@ const foto = `/assets/img/consultoria/${slug}.webp`;
 const heroGarantia = d.hero.garantia || d.garantiaPadrao;
 const heroChips = d.hero.chips || d.chipsPadrao || [];
 // meta description ÚNICA por norma (evita duplicate meta description entre as consultorias)
-const metaDesc = `Consultoria ${norma.nome} com a Templum${norma.categoria ? " — " + norma.categoria : ""}: implante e certifique com método próprio, 100% online e garantia de 200% (certifique ou devolvemos o dobro).`;
+const metaDesc = `Consultoria ${norma.nome} com a Templum${norma.categoria ? " — " + norma.categoria : ""}: a Templum conduz a implementação com método próprio, 100% online. Garantia de 200% em contrato: se passar por todos os processos e não certificar, devolvemos o dobro.`;
 
 // --- JSON-LD: Service + BreadcrumbList + FAQPage (AIEO/GEO) ---
 const SITE = (Astro.site?.href || "https://templum.com.br/").replace(/\/$/, "");
-const faqItems = (d.detalhes && d.detalhes.faq) || [];
+const oferta = ofertaDe(slug);
+const faqItems = [...(oferta ? faqOferta(oferta) : []), ...((d.detalhes && d.detalhes.faq) || [])];
 const pageSchemas = [
   {
     "@context": "https://schema.org",
@@ -49,6 +51,7 @@ const pageSchemas = [
     provider: { "@id": `${SITE}/#organization` },
     areaServed: { "@type": "Country", name: "Brasil" },
     url: `${SITE}/consultoria/${slug}`,
+    ...(oferta ? { offers: { "@type": "Offer", url: `${SITE}/consultoria/${slug}`, description: fraseModelo(oferta), priceSpecification: { "@type": "UnitPriceSpecification", minPrice: oferta.valor, priceCurrency: "BRL", unitText: "mês", referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" } } } } : {}),
   },
   {
     "@context": "https://schema.org",
@@ -73,7 +76,7 @@ if (faqItems.length) {
 }
 ---
 
-<Base title={`Consultoria ${norma.nome} com a Templum — Certificação garantida`} description={metaDesc} schemas={pageSchemas} formCtaMobile="#form">
+<Base title={`Consultoria ${norma.nome} com a Templum — garantia de 200% em contrato`} description={metaDesc} schemas={pageSchemas} formCtaMobile="#form">
   <div class="cs-page cs-page--ads" style={`--accent:${c}`}>
     <!-- HERO (escuro, foto da norma) -->
     <section class="cs-hero">
@@ -83,7 +86,7 @@ if (faqItems.length) {
           <span class="tag-pill tag-pill--glow">Consultoria · {norma.categoria}</span>
           <h1 class="cs-title">{d.hero.titulo[0]}<span class="cs-hl">{d.hero.titulo[1]}</span>{d.hero.titulo[2]}</h1>
           <p class="cs-sub">{d.hero.sub}</p>
-          {d.hero.preco && <div class="cs-price"><iconify-icon icon="solar:tag-price-bold"></iconify-icon> {d.hero.preco}</div>}
+          {oferta && <div class="cs-price"><iconify-icon icon="solar:tag-price-bold"></iconify-icon> {precoCurto(oferta)} · certificadora à parte</div>}
           <p class="cs-guarantee"><iconify-icon icon="solar:shield-check-bold"></iconify-icon> {heroGarantia}</p>
           <a href="#form" class="btn btn--primary btn--block cs-hero-cta" data-cta="cta_hero_form">Falar com especialista <iconify-icon icon="solar:arrow-right-linear"></iconify-icon></a>
           <div class="cs-chips">{heroChips.map((ch) => <span class="cs-chip"><iconify-icon icon="solar:check-circle-bold"></iconify-icon>{ch}</span>)}</div>
@@ -95,6 +98,21 @@ if (faqItems.length) {
       </div>
     </section>
 
+    <!-- INVESTIMENTO E PRAZO (resumo citável; fonte única em src/data/oferta.js) -->
+    {oferta && (
+      <section class="section cs-resumo" id="investimento">
+        <div class="container lg">
+          <div class="section-header"><span class="tag-pill">Investimento e prazo</span><h2>Quanto custa e quanto tempo leva a <em class="accent">{norma.nome}</em></h2></div>
+          <p class="cs-resumo-frase">{fraseModelo(oferta)}</p>
+          <div class="cs-resumo-grid">
+            <div class="cs-resumo-item"><span>Investimento</span><strong>A partir de R$ {oferta.mes}/mês</strong><small>≈ R$ {oferta.dia}/dia, conforme porte e escopo</small></div>
+            <div class="cs-resumo-item"><span>Prazo típico</span><strong>{oferta.prazo}</strong><small>{oferta.ressalva || RESSALVA_PRAZO}</small></div>
+            <div class="cs-resumo-item"><span>Certificadora</span><strong>Cobrada à parte</strong><small>Contratada diretamente pela sua empresa</small></div>
+            <div class="cs-resumo-item"><span>Garantia</span><strong>200% em contrato</strong><small>{GARANTIA}</small></div>
+          </div>
+        </div>
+      </section>
+    )}
     <!-- MOTIVOS + BENEFÍCIOS (claro) — renderiza só se houver dados na norma -->
     {d.motivos && d.motivos.length > 0 && (
       <section class="section section--cream">
@@ -125,7 +143,7 @@ if (faqItems.length) {
     <!-- MÉTODO 7 PASSOS (claro) -->
     <section id="metodo" class="section section--cream">
       <div class="container xl">
-        <div class="section-header"><span class="tag-pill">Como implementamos</span><h2>7 passos até a sua <em class="accent">certificação</em></h2><p>Facilitamos a transmissão do conhecimento para você certificar na {norma.nome}.</p></div>
+        <div class="section-header"><span class="tag-pill">Como conduzimos a implementação</span><h2>7 passos até a sua <em class="accent">certificação</em></h2><p>Facilitamos a transmissão do conhecimento para você certificar na {norma.nome}.</p></div>
         <div class="step-grid">
           {d.passos.map((p, i) => <div class="step-card reveal"><span class="step-num">{String(i + 1).padStart(2, "0")}</span><h3>{p.t}</h3><p>{p.d}</p></div>)}
         </div>
@@ -215,7 +233,7 @@ if (faqItems.length) {
       <div class="container md">
         <div class="section-header"><span class="tag-pill">Tire suas dúvidas</span><h2>{d.detalhes.titulo}</h2><p>{d.detalhes.sub}</p></div>
         <div class="faq-list">
-          {d.detalhes.faq.map((f) => <details class="faq-item"><summary class="faq-question">{f.q}<span class="faq-arrow">+</span></summary><div class="faq-answer">{f.a}</div></details>)}
+          {faqItems.map((f) => <details class="faq-item"><summary class="faq-question">{f.q}<span class="faq-arrow">+</span></summary><div class="faq-answer">{f.a}</div></details>)}
         </div>
       </div>
     </section>
@@ -241,7 +259,7 @@ if (faqItems.length) {
     <section class="cta-band">
       <div class="container md">
         <h2>Conquiste sua <em>certificação {norma.nome}</em> com garantia</h2>
-        <p>Certificação garantida em contrato ou o dobro do seu investimento de volta.</p>
+        <p>Garantia de 200% em contrato: se passar por todos os processos e ainda assim não certificar, devolvemos o dobro do seu investimento.</p>
         <a href="#contato" class="btn btn--dark btn--lg">Solicite uma proposta <iconify-icon icon="solar:arrow-right-linear"></iconify-icon></a>
       </div>
     </section>
@@ -281,6 +299,14 @@ if (faqItems.length) {
   .cs-title { font-size: clamp(32px, 4.4vw, 54px); font-weight: 800; line-height: 1.07; letter-spacing: -0.03em; color: var(--cream); }
   .cs-hl { color: var(--accent-lt); }
   .cs-sub { font-size: 17px; color: rgba(255,244,221,0.82); margin-top: 18px; max-width: 520px; }
+  .cs-resumo-frase { max-width: 820px; margin: 0 auto 28px; text-align: center; font-size: 17px; line-height: 1.6; }
+  .cs-resumo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .cs-resumo-item { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 16px; background: var(--cream, #fff4dd); border: 1px solid rgba(0,0,0,0.06); }
+  .cs-resumo-item span { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); }
+  .cs-resumo-item strong { font-size: 17px; line-height: 1.35; }
+  .cs-resumo-item small { font-size: 13.5px; line-height: 1.45; opacity: .8; }
+  @media (max-width: 900px) { .cs-resumo-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .cs-resumo-grid { grid-template-columns: 1fr; } }
   .cs-price { display: inline-flex; align-items: center; gap: 9px; margin-top: 22px; padding: 11px 18px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,244,221,0.18); font-weight: 700; font-size: 14.5px; color: var(--cream); }
   .cs-price iconify-icon { color: var(--accent-lt); font-size: 19px; }
   .cs-guarantee { display: flex; align-items: flex-start; gap: 9px; margin-top: 14px; font-size: 13.5px; color: rgba(255,244,221,0.62); max-width: 520px; line-height: 1.5; }

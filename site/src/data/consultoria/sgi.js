@@ -5,7 +5,7 @@ export default {
   slug: "sgi",
   hero: {
     titulo: ["Do diagnóstico à certificação SGI — com consultores experientes e ", "tecnologia", " que acelera cada etapa."],
-    sub: "Certificamos sua empresa com garantia em contrato.",
+    sub: "A Templum conduz a implementação, com garantia de 200% em contrato.",
     preco: "",
   },
   paraQuem: setoresGerais,
