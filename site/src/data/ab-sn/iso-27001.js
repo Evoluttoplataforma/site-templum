@@ -25,7 +25,7 @@ export default {
   heroImageAlt: "Profissional em notebook trabalhando em segurança da informação",
   h1Before: "Seja ",
   h1Accent: "Certificado na ISO 27001",
-  h1Mid: " e abra portas para novos negócios.",
+  h1Mid: " ou receba 2x o investimento da consultoria Templum de volta.",
   h1Accent2: "",
   h1After: "",
   heroSubHtml:
