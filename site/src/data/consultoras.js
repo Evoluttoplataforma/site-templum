@@ -23,11 +23,9 @@ export const direcaoTecnica = {
   linkedin: "https://www.linkedin.com/in/danialboliveira/",
 };
 
-// Por enquanto só a ISO 27001 mostra a consultora. As demais voltam quando houver a imagem
-// com todas elas (Raquel, 22/12/2026); basta incluir a pessoa acima e a norma aqui.
-export const CONSULTORAS_POR_NORMA = {
-  "iso-27001": ["jennifer"],
-};
+// Vazio por enquanto: nenhuma página mostra a consultora da norma até existir a imagem com todas
+// elas (Raquel, 22/12/2026). Para voltar: "iso-27001": ["jennifer"], e assim por diante.
+export const CONSULTORAS_POR_NORMA = {};
 
 export const consultorasDe = (slug) => (CONSULTORAS_POR_NORMA[slug] || []).map((id) => ({ id, ...consultoras[id] }));
 

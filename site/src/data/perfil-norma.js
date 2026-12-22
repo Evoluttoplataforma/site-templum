@@ -11,7 +11,7 @@ export const PERFIL = {
   },
   "pbqp-h": {
     artigo: "o",
-    sim: "Construtoras que querem acessar programas habitacionais e financiamentos que exigem a certificação.",
+    sim: "Construtoras que querem acessar programas habitacionais e financiamentos que exigem o nível A ou B.",
     nao: "Se a empresa não executa obras, veja a",
     link: { href: "/consultoria/iso-9001/", t: "consultoria ISO 9001" },
   },
