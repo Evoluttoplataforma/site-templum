@@ -32,9 +32,12 @@ const OBRIGADO_SEARCH = {
 };
 const { slug } = Astro.props;
 const d = Object.values(dataModules).map((m) => m.default).filter(Boolean).find((x) => x.slug === slug);
-const norma = normas.find((n) => n.slug === slug) || {};
+// Páginas de segmento (ex.: ISO 9001 para software) usam cor, preço e prazo da norma indicada em `base`.
+const base = d.base || slug;
+const norma = normas.find((n) => n.slug === base) || {};
+const nomeServico = d.publico ? `${norma.nome} para ${d.publico}` : norma.nome;
 const c = norma.color || "var(--orange)";
-const foto = `/assets/img/consultoria/${slug}.webp`;
+const foto = `/assets/img/consultoria/${base}.webp`;
 // Textos aprovados só para a página canônica de uma norma (hoje: ISO 42001). Sem o bloco, nada muda.
 const cn = d.canonica || {};
 const heroGarantia = cn.garantia || d.hero.garantia || d.garantiaPadrao;
@@ -50,18 +53,20 @@ const metaDesc = cn.metaDesc || `Consultoria ${norma.nome} com a Templum${norma.
 
 // --- JSON-LD: Service + BreadcrumbList + FAQPage (AIEO/GEO) ---
 const SITE = (Astro.site?.href || "https://templum.com.br/").replace(/\/$/, "");
-const oferta = ofertaDe(slug);
+const oferta = ofertaDe(base);
+const ofertaFaq = oferta && d.publico ? { ...oferta, nome: nomeServico } : oferta;
 const equipe = consultorasDe(slug);
 const caso = CASES[slug];
-const perfil = PERFIL[slug];
+const perfil = d.perfil || PERFIL[slug];
 // Com preço e prazo oficiais, a pergunta antiga de prazo ("depende") sai da página canônica; nas LPs ela continua.
-const faqItems = cn.preco ? [{ q: `Quanto custa a consultoria ${norma.nome}?`, a: cn.preco }, ...d.detalhes.faq.map((f) => (oferta && f.q === FAQ_INVESTIMENTO_ANTIGA ? faqInvestimento(oferta) : cn.faqTroca[f.q] || f))] : [...(oferta ? faqOferta(oferta) : []), ...((d.detalhes && d.detalhes.faq) || []).filter((f) => !(oferta && (f.q === "Quanto tempo leva para conseguir a certificação?" || f.q === FAQ_INVESTIMENTO_ANTIGA)))];
+const faqItems = cn.preco ? [{ q: `Quanto custa a consultoria ${norma.nome}?`, a: cn.preco }, ...d.detalhes.faq.map((f) => (oferta && f.q === FAQ_INVESTIMENTO_ANTIGA ? faqInvestimento(oferta) : cn.faqTroca[f.q] || f))] : [...(oferta ? faqOferta(ofertaFaq) : []), ...((d.detalhes && d.detalhes.faq) || []).filter((f) => !(oferta && (f.q === "Quanto tempo leva para conseguir a certificação?" || f.q === FAQ_INVESTIMENTO_ANTIGA)))];
 const pageSchemas = [
   {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: `Consultoria ${norma.nome}`,
+    name: `Consultoria ${nomeServico}`,
     serviceType: `Consultoria para certificação ${norma.nome}`,
+    ...(d.publico ? { audience: { "@type": "BusinessAudience", audienceType: d.publico } } : {}),
     description: heroSub,
     category: norma.categoria,
     provider: { "@id": `${SITE}/#organization` },
@@ -75,7 +80,8 @@ const pageSchemas = [
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Início", item: `${SITE}/` },
       { "@type": "ListItem", position: 2, name: "Certificações", item: `${SITE}/consultoria` },
-      { "@type": "ListItem", position: 3, name: norma.nome, item: `${SITE}/consultoria/${slug}` },
+      { "@type": "ListItem", position: 3, name: norma.nome, item: `${SITE}/consultoria/${base}` },
+      ...(d.publico ? [{ "@type": "ListItem", position: 4, name: nomeServico, item: `${SITE}/consultoria/${slug}` }] : []),
     ],
   },
 ];
@@ -110,7 +116,7 @@ if (faqItems.length) {
           <a href="#metodo" class="cs-ver-metodo" data-cta="cta_ver_metodo">Ver o método</a>
         </div>
         <div class="cs-hero-form" id="form">
-          <LeadForm norma={norma.nome} titulo={`Fale agora com um especialista ${norma.nome}`} sub="Preencha o formulário e um especialista entrará em contato." cta="Solicite uma proposta" colapsavel={slug === "iso-9001"} obrigado={OBRIGADO_SEARCH[slug] || ""} />
+          <LeadForm norma={norma.nome} titulo={`Fale agora com um especialista ${norma.nome}`} sub="Preencha o formulário e um especialista entrará em contato." cta="Solicite uma proposta" colapsavel={base === "iso-9001"} obrigado={OBRIGADO_SEARCH[slug] || ""} />
         </div>
       </div>
     </section>
@@ -150,6 +156,41 @@ if (faqItems.length) {
       </section>
     )}
 
+    {/* SEGMENTO: a norma aplicada à rotina (claro) */}
+    {d.rotina && (
+      <section class="section cs-seg" id="rotina">
+        <div class="container lg">
+          <div class="section-header"><span class="tag-pill">Na prática</span><h2>{d.rotina.titulo[0]}<em class="accent">{d.rotina.titulo[1]}</em></h2><p>{d.rotina.sub}</p></div>
+          <table class="cs-tab">
+            <thead><tr><th scope="col">Requisito</th><th scope="col">O que a norma pede</th><th scope="col">Exemplo na sua empresa</th></tr></thead>
+            <tbody>
+              {d.rotina.linhas.map((l) => <tr><th scope="row"><span>{l.r}</span>{l.t}</th><td data-l="O que a norma pede">{l.pede}</td><td data-l="Exemplo na sua empresa">{l.ex}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    {/* SEGMENTO: clientes do setor (escuro) */}
+    {d.casos && (
+      <section class="section section--navy" id="cases">
+        <div class="container xl">
+          <div class="section-header"><span class="tag-pill tag-pill--glow">Quem já certificou</span><h2>{d.casos.titulo[0]}<em class="accent">{d.casos.titulo[1]}</em></h2><p>{d.casos.sub}</p></div>
+          <div class="cs-casos">
+            {d.casos.itens.map((x) => (
+              <article class="cs-caso">
+                <h3>{x.empresa}</h3>
+                <span class="cs-caso-meta">{x.local} · certificada pela Templum</span>
+                <p>{x.texto}</p>
+                <blockquote>“{x.frase}”<cite>{x.autor}</cite></blockquote>
+              </article>
+            ))}
+          </div>
+          <p class="cs-casos-link"><a class="cs-case-link" href={d.casos.link.href}>{d.casos.link.t} <iconify-icon icon="solar:arrow-right-up-linear"></iconify-icon></a></p>
+        </div>
+      </section>
+    )}
+
     <!-- MOTIVOS + BENEFÍCIOS (claro) — renderiza só se houver dados na norma -->
     {d.motivos && d.motivos.length > 0 && (
       <section class="section section--cream">
@@ -176,6 +217,22 @@ if (faqItems.length) {
 
     <!-- SELO (escuro) -->
     <SeloImplementando />
+
+    {/* SEGMENTO: comparação entre normas (claro) */}
+    {d.compara && (
+      <section class="section cs-seg" id="comparacao">
+        <div class="container lg">
+          <div class="section-header"><span class="tag-pill">Qual norma escolher</span><h2>{d.compara.titulo[0]}<em class="accent">{d.compara.titulo[1]}</em></h2><p>{d.compara.sub}</p></div>
+          <table class="cs-tab">
+            <thead><tr><th scope="col"><span class="cs-sr">Critério</span></th>{d.compara.cols.map((x) => <th scope="col">{x}</th>)}</tr></thead>
+            <tbody>
+              {d.compara.linhas.map((l) => <tr><th scope="row">{l.l}</th><td data-l={d.compara.cols[0]}>{l.a}</td><td data-l={d.compara.cols[1]}>{l.b}</td></tr>)}
+            </tbody>
+          </table>
+          <p class="cs-tab-nota">{d.compara.nota} <a href={d.compara.link.href}>{d.compara.link.t}</a>.</p>
+        </div>
+      </section>
+    )}
 
     <!-- MÉTODO 7 PASSOS (claro) -->
     <section id="metodo" class="section section--cream">
@@ -272,7 +329,7 @@ if (faqItems.length) {
       <div class="container xl cs-pqi">
         <div class="cs-pq">
           <span class="tag-pill">Para quem serve</span>
-          {perfil ? <h2 class="h2">Para quem é {perfil.artigo || "a"} <em class="accent">{norma.nome}</em></h2> : <h2 class="h2">Para empresas de <em class="accent">qualquer setor</em></h2>}
+          {perfil?.titulo ? <h2 class="h2">{perfil.titulo[0]}<em class="accent">{perfil.titulo[1]}</em></h2> : perfil ? <h2 class="h2">Para quem é {perfil.artigo || "a"} <em class="accent">{norma.nome}</em></h2> : <h2 class="h2">Para empresas de <em class="accent">qualquer setor</em></h2>}
           <p class="reg-l" style="margin:10px 0 22px">{d.detalhes.sub}</p>
           <div class="cs-pq-grid">
             {(d.paraQuem || []).map((s) => <div class="cs-pq-item"><iconify-icon icon={s.icon}></iconify-icon>{s.t}</div>)}
@@ -281,6 +338,7 @@ if (faqItems.length) {
             <div class="cs-perfil">
               <p><strong>É para:</strong> {perfil.sim}</p>
               <p><strong>Quando não é o melhor caminho:</strong> {perfil.nao}{perfil.link && <> <a href={perfil.link.href}>{perfil.link.t}</a>.</>}</p>
+              {perfil.segmento && <p><strong>{perfil.segmento.q}</strong> Veja a <a href={perfil.segmento.href}>{perfil.segmento.t}</a>.</p>}
             </div>
           )}
         </div>
@@ -319,7 +377,7 @@ if (faqItems.length) {
             <li class="check-item"><span class="check-circle"><iconify-icon icon="solar:check-read-linear"></iconify-icon></span> Atendimento 100% online</li>
           </ul>
         </div>
-        <LeadForm norma={norma.nome} titulo={`Fale agora com um especialista ${norma.nome}`} sub="Preencha o formulário e um especialista entrará em contato." cta="Solicite uma proposta" colapsavel={slug === "iso-9001"} obrigado={OBRIGADO_SEARCH[slug] || ""} />
+        <LeadForm norma={norma.nome} titulo={`Fale agora com um especialista ${norma.nome}`} sub="Preencha o formulário e um especialista entrará em contato." cta="Solicite uma proposta" colapsavel={base === "iso-9001"} obrigado={OBRIGADO_SEARCH[slug] || ""} />
       </div>
     </section>
 
@@ -386,6 +444,34 @@ if (faqItems.length) {
   .cs-case-fatos div:last-child { border-bottom: 1px solid rgba(255,244,221,0.18); }
   .cs-case-fatos dt { font-size: 14px; color: rgba(255,244,221,0.72); }
   .cs-case-fatos dd { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.2; color: var(--cream); }
+  /* páginas de segmento */
+  .cs-tab { width: 100%; border-collapse: collapse; text-align: left; }
+  .cs-tab th, .cs-tab td { padding: 18px 20px; vertical-align: top; border-bottom: 1px solid var(--border); font-size: 15.5px; line-height: 1.6; }
+  .cs-tab thead th { font-size: 14px; font-weight: 700; color: var(--accent); border-bottom: 2px solid var(--accent); }
+  .cs-tab tbody th { width: 25%; font-weight: 800; color: var(--text); }
+  .cs-tab tbody th span { display: block; font-size: 14px; font-weight: 700; color: var(--accent); }
+  .cs-tab td { color: var(--text-mid); }
+  .cs-tab-nota { margin-top: 24px; text-align: center; font-size: 16px; color: var(--text-mid); }
+  .cs-tab-nota a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .cs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cs-casos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .cs-caso { display: flex; flex-direction: column; padding: 28px 26px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,244,221,0.14); border-radius: var(--r-20); }
+  .cs-caso h3 { font-size: 21px; font-weight: 800; color: var(--cream); }
+  .cs-caso-meta { margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--accent-lt); }
+  .cs-caso p { margin: 14px 0 18px; font-size: 15.5px; line-height: 1.6; color: rgba(255,244,221,0.82); }
+  .cs-caso blockquote { margin: auto 0 0; padding-top: 18px; border-top: 1px solid rgba(255,244,221,0.18); font-size: 17px; font-weight: 700; line-height: 1.45; color: var(--cream); }
+  .cs-caso cite { display: block; margin-top: 10px; font-size: 14px; font-style: normal; font-weight: 500; color: rgba(255,244,221,0.72); }
+  .cs-casos-link { margin-top: 10px; text-align: center; }
+  @media (max-width: 900px) { .cs-casos { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) {
+    .cs-tab, .cs-tab tbody, .cs-tab tr, .cs-tab tbody th, .cs-tab td { display: block; width: 100%; }
+    .cs-tab thead { display: none; }
+    .cs-tab tr { padding: 18px 0; border-bottom: 1px solid var(--border); }
+    .cs-tab th, .cs-tab td { padding: 0; border: 0; }
+    .cs-tab tbody th { font-size: 17px; }
+    .cs-tab td { margin-top: 10px; }
+    .cs-tab td::before { content: attr(data-l); display: block; font-size: 14px; font-weight: 700; color: var(--accent); }
+  }
   /* consultora(s) */
   .cs-equipe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; }
   .cs-consultora { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-24); overflow: hidden; }

@@ -29,6 +29,7 @@ Sempre valor mensal "a partir de", conforme porte e escopo da empresa. Não há 
 ## Consultorias (portfólio oficial, 15 frentes)
 
 - [ISO 9001 — Gestão da Qualidade](https://templum.com.br/consultoria/iso-9001/)
+- [ISO 9001 para empresas de software](https://templum.com.br/consultoria/iso-9001-software/): software houses, SaaS e fábricas de software
 - [ISO 14001 — Gestão Ambiental](https://templum.com.br/consultoria/iso-14001/)
 - [ISO 27001 — Segurança da Informação](https://templum.com.br/consultoria/iso-27001/)
 - [ISO 42001 — Gestão de Inteligência Artificial](https://templum.com.br/consultoria/iso-42001/)

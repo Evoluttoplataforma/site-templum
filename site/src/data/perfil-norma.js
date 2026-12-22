@@ -8,6 +8,7 @@ export const PERFIL = {
   "iso-9001": {
     sim: "Empresas que precisam organizar processos, atender a exigência de um cliente ou participar de licitações.",
     nao: "Se a empresa quer só o certificado, sem mudar a rotina.",
+    segmento: { q: "Sua empresa desenvolve software?", href: "/consultoria/iso-9001-software/", t: "consultoria ISO 9001 para empresas de software" },
   },
   "pbqp-h": {
     artigo: "o",
