@@ -8,7 +8,11 @@ import ClientLogos from "../../components/ClientLogos.astro";
 import LeadForm from "../../components/LeadForm.astro";
 import SaidaPesquisa from "../../components/SaidaPesquisa.astro";
 import { normas } from "../../data/normas.js";
-import { ofertaDe, precoCurto, fraseModelo, faqOferta, GARANTIA, RESSALVA_PRAZO } from "../../data/oferta.js";
+import { ofertaDe, precoCurto, fraseModelo, faqOferta, faqInvestimento, FAQ_INVESTIMENTO_ANTIGA, GARANTIA, RESSALVA_PRAZO } from "../../data/oferta.js";
+import DirecaoTecnica from "../../components/DirecaoTecnica.astro";
+import { consultorasDe, direcaoTecnica, personSchema } from "../../data/consultoras.js";
+import { CASES } from "../../data/cases-norma.js";
+import { PERFIL } from "../../data/perfil-norma.js";
 
 const dataModules = import.meta.glob("../../data/consultoria/*.js", { eager: true });
 
@@ -47,8 +51,11 @@ const metaDesc = cn.metaDesc || `Consultoria ${norma.nome} com a Templum${norma.
 // --- JSON-LD: Service + BreadcrumbList + FAQPage (AIEO/GEO) ---
 const SITE = (Astro.site?.href || "https://templum.com.br/").replace(/\/$/, "");
 const oferta = ofertaDe(slug);
+const equipe = consultorasDe(slug);
+const caso = CASES[slug];
+const perfil = PERFIL[slug];
 // Com preço e prazo oficiais, a pergunta antiga de prazo ("depende") sai da página canônica; nas LPs ela continua.
-const faqItems = cn.preco ? [{ q: `Quanto custa a consultoria ${norma.nome}?`, a: cn.preco }, ...d.detalhes.faq.map((f) => cn.faqTroca[f.q] || f)] : [...(oferta ? faqOferta(oferta) : []), ...((d.detalhes && d.detalhes.faq) || []).filter((f) => !(oferta && f.q === "Quanto tempo leva para conseguir a certificação?"))];
+const faqItems = cn.preco ? [{ q: `Quanto custa a consultoria ${norma.nome}?`, a: cn.preco }, ...d.detalhes.faq.map((f) => (oferta && f.q === FAQ_INVESTIMENTO_ANTIGA ? faqInvestimento(oferta) : cn.faqTroca[f.q] || f))] : [...(oferta ? faqOferta(oferta) : []), ...((d.detalhes && d.detalhes.faq) || []).filter((f) => !(oferta && (f.q === "Quanto tempo leva para conseguir a certificação?" || f.q === FAQ_INVESTIMENTO_ANTIGA)))];
 const pageSchemas = [
   {
     "@context": "https://schema.org",
@@ -72,6 +79,7 @@ const pageSchemas = [
     ],
   },
 ];
+pageSchemas.push(...[...equipe, direcaoTecnica].map((p) => personSchema(p, SITE)));
 if (faqItems.length) {
   pageSchemas.push({
     "@context": "https://schema.org",
@@ -122,6 +130,26 @@ if (faqItems.length) {
         </div>
       </section>
     )}
+
+    <!-- CASE NOMEADO DA NORMA (escuro) -->
+    {caso && (
+      <section class="section section--navy cs-case" id="case">
+        <div class="container lg">
+          <div class="cs-case-card">
+            <div class="cs-case-text">
+              <span class="tag-pill tag-pill--glow">Case {norma.nome}</span>
+              <h2>{caso.titulo}</h2>
+              <p>{caso.texto}</p>
+              <a class="cs-case-link" href={caso.link} target="_blank" rel="noopener">Ver a publicação do case <iconify-icon icon="solar:arrow-right-up-linear"></iconify-icon></a>
+            </div>
+            <dl class="cs-case-fatos">
+              {caso.fatos.map((f) => <div><dt>{f.l}</dt><dd>{f.v}</dd></div>)}
+            </dl>
+          </div>
+        </div>
+      </section>
+    )}
+
     <!-- MOTIVOS + BENEFÍCIOS (claro) — renderiza só se houver dados na norma -->
     {d.motivos && d.motivos.length > 0 && (
       <section class="section section--cream">
@@ -158,6 +186,30 @@ if (faqItems.length) {
         </div>
       </div>
     </section>
+
+    <!-- CONSULTORA(S) DA NORMA (claro) -->
+    {equipe.length > 0 && (
+      <section class="section cs-equipe" id="consultora">
+        <div class="container lg">
+          <div class="section-header"><span class="tag-pill">Quem conduz o seu projeto</span><h2>{equipe.length > 1 ? "Consultoras" : "Consultora"} de <em class="accent">{norma.nome}</em> da Templum</h2></div>
+          <div class={`cs-equipe-grid ${equipe.length === 1 ? "cs-equipe-grid--1" : ""}`}>
+            {equipe.map((p) => (
+              <article class="cs-consultora">
+                <img src={p.foto} alt={`${p.nome}, consultora de ${norma.nome} da Templum`} width="640" height="768" loading="lazy" decoding="async" />
+                <div class="cs-consultora-body">
+                  <h3>{p.nome}</h3>
+                  <span class="cs-consultora-cargo">{p.cargo}</span>
+                  <p>{p.bio}</p>
+                  <blockquote>“{p.frase}”</blockquote>
+                </div>
+              </article>
+            ))}
+          </div>
+          <DirecaoTecnica />
+        </div>
+      </section>
+    )}
+    {equipe.length === 0 && <DirecaoTecnica sozinha />}
 
     <!-- POR QUE TEMPLUM (escuro) -->
     <section class="section section--navy">
@@ -220,11 +272,17 @@ if (faqItems.length) {
       <div class="container xl cs-pqi">
         <div class="cs-pq">
           <span class="tag-pill">Para quem serve</span>
-          <h2 class="h2">Para empresas de <em class="accent">qualquer setor</em></h2>
+          {perfil ? <h2 class="h2">Para quem é {perfil.artigo || "a"} <em class="accent">{norma.nome}</em></h2> : <h2 class="h2">Para empresas de <em class="accent">qualquer setor</em></h2>}
           <p class="reg-l" style="margin:10px 0 22px">{d.detalhes.sub}</p>
           <div class="cs-pq-grid">
             {(d.paraQuem || []).map((s) => <div class="cs-pq-item"><iconify-icon icon={s.icon}></iconify-icon>{s.t}</div>)}
           </div>
+          {perfil && (
+            <div class="cs-perfil">
+              <p><strong>É para:</strong> {perfil.sim}</p>
+              <p><strong>Quando não é o melhor caminho:</strong> {perfil.nao}{perfil.link && <> <a href={perfil.link.href}>{perfil.link.t}</a>.</>}</p>
+            </div>
+          )}
         </div>
         <div class="cs-incluso">
           <span class="tag-pill">O que está incluso</span>
@@ -318,6 +376,36 @@ if (faqItems.length) {
   .cs-resumo-grid--3 { grid-template-columns: repeat(3, 1fr); }
   @media (max-width: 900px) { .cs-resumo-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .cs-resumo-grid { grid-template-columns: 1fr; } }
+  /* case nomeado */
+  .cs-case-card { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(28px, 4vw, 56px); align-items: center; }
+  .cs-case-text h2 { font-size: clamp(24px, 2.8vw, 36px); font-weight: 800; line-height: 1.18; letter-spacing: -0.02em; color: var(--cream); margin: 16px 0 14px; }
+  .cs-case-text p { font-size: 16.5px; line-height: 1.65; color: rgba(255,244,221,0.82); }
+  .cs-case-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; font-weight: 700; font-size: 15px; color: var(--accent-lt); text-decoration: underline; text-underline-offset: 4px; }
+  .cs-case-fatos { margin: 0; display: grid; }
+  .cs-case-fatos div { display: flex; flex-direction: column-reverse; gap: 2px; padding: 16px 0; border-top: 1px solid rgba(255,244,221,0.18); }
+  .cs-case-fatos div:last-child { border-bottom: 1px solid rgba(255,244,221,0.18); }
+  .cs-case-fatos dt { font-size: 14px; color: rgba(255,244,221,0.72); }
+  .cs-case-fatos dd { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.2; color: var(--cream); }
+  /* consultora(s) */
+  .cs-equipe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; }
+  .cs-consultora { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-24); overflow: hidden; }
+  .cs-consultora img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 6; object-fit: cover; object-position: top; }
+  .cs-consultora-body { padding: 26px; }
+  .cs-consultora h3 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+  .cs-consultora-cargo { display: block; margin-top: 4px; font-size: 14.5px; font-weight: 700; color: var(--accent); }
+  .cs-consultora p { margin-top: 14px; font-size: 15.5px; line-height: 1.65; color: var(--text-mid); }
+  .cs-consultora blockquote { margin: 18px 0 0; padding-top: 18px; border-top: 1px solid var(--border); font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--text); }
+  .cs-equipe-grid--1 { max-width: 880px; margin: 0 auto; grid-template-columns: 1fr; }
+  .cs-equipe-grid--1 .cs-consultora { display: grid; grid-template-columns: 340px 1fr; align-items: center; }
+  .cs-equipe-grid--1 .cs-consultora-body { padding: 34px clamp(26px, 4vw, 44px); }
+  /* para quem é */
+  .cs-perfil { margin-top: 20px; display: grid; gap: 10px; font-size: 15.5px; line-height: 1.6; color: var(--text-mid); }
+  .cs-perfil strong { color: var(--text); }
+  .cs-perfil a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 760px) {
+    .cs-case-card { grid-template-columns: 1fr; }
+    .cs-equipe-grid--1 .cs-consultora { grid-template-columns: 1fr; }
+  }
   .cs-price { display: inline-flex; align-items: center; gap: 9px; margin-top: 22px; padding: 11px 18px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,244,221,0.18); font-weight: 700; font-size: 14.5px; color: var(--cream); }
   .cs-price iconify-icon { color: var(--accent-lt); font-size: 19px; }
   .cs-guarantee { display: flex; align-items: flex-start; gap: 9px; margin-top: 14px; font-size: 13.5px; color: rgba(255,244,221,0.62); max-width: 520px; line-height: 1.5; }
@@ -371,7 +459,6 @@ if (faqItems.length) {
   .cs-pq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .cs-pq-item { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-12); padding: 14px 16px; font-size: 14.5px; font-weight: 600; color: var(--text); }
   .cs-pq-item iconify-icon { font-size: 22px; }
-  .cs-incluso { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-24); padding: 30px; box-shadow: var(--shadow-card); }
   @media (max-width: 880px) { .cs-pqi { grid-template-columns: 1fr; } .cs-pq-grid { grid-template-columns: 1fr; } }
 
   /* formulário */

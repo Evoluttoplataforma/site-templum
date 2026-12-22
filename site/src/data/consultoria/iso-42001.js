@@ -64,7 +64,6 @@ export default {
     faqTroca: {
       "A certificação é mesmo garantida por contrato?": { q: "Como funciona a garantia de 200%?", a: `${GARANTIA_42001} O certificado é emitido por um organismo certificador independente.` },
       "E se eu não passar na auditoria?": { q: "E se eu não passar na auditoria?", a: `Acompanhamos a auditoria do início ao fim e orientamos o tratamento das não conformidades. ${GARANTIA_42001}` },
-      "O investimento é por projeto ou por hora?": { q: "O investimento é por projeto ou por hora?", a: "O investimento é mensal, a partir de R$ 3.200/mês. O valor final depende do escopo, do número de sistemas de IA e da maturidade da empresa." },
     },
   },
   motivos: [

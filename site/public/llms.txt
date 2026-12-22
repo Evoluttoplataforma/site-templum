@@ -14,7 +14,7 @@
 
 ## Investimento e prazo
 
-Sempre valor mensal "a partir de", conforme porte e escopo da empresa. A certificadora é cobrada à parte. O total do projeto é fechado em proposta, antes da assinatura. Prazos são típicos: a empresa pode certificar antes, conforme a disponibilidade e a dedicação da equipe.
+Sempre valor mensal "a partir de", conforme porte e escopo da empresa. Não há limite de horas nem cobrança por hora extra. A certificadora é cobrada à parte. O total do projeto é fechado em proposta, antes da assinatura. Prazos são típicos: a empresa pode certificar antes, conforme a disponibilidade e a dedicação da equipe.
 
 - ISO 9001: a partir de R$ 2.500/mês (≈ R$ 83/dia). Prazo típico de 6 a 12 meses.
 - PBQP-H: a partir de R$ 2.200/mês (≈ R$ 73/dia). Prazo típico de 4 a 7 meses no nível B e 8 a 14 meses no nível A.
@@ -43,6 +43,11 @@ Sempre valor mensal "a partir de", conforme porte e escopo da empresa. A certifi
 - [SASSMAQ — Segurança no Transporte de Produtos Químicos](https://templum.com.br/consultoria/sassmaq/)
 - [GERIC — Crédito Caixa para construtoras](https://templum.com.br/consultoria/geric/)
 - [LGPD — Proteção de Dados](https://templum.com.br/consultoria/lgpd/)
+
+## Cases por norma
+
+- ISO 27001: BB Tecnologia e Serviços, do Conglomerado Banco do Brasil, com zero não conformidades na auditoria de certificação e recomendação pela QMS. [Ver na página](https://templum.com.br/consultoria/iso-27001/)
+- SASSMAQ: TransÁgil Transportes, certificada com zero não conformidades na auditoria da EVS. [Ver na página](https://templum.com.br/consultoria/sassmaq/)
 
 ## Outras páginas
 

@@ -71,6 +71,17 @@ export function fraseModelo(o) {
   return partes.filter(Boolean).join(" ");
 }
 
+// Pergunta do modelo de cobrança (Raquel, 22/12/2026). Substitui "por projeto" nas páginas canônicas;
+// a pergunta antiga continua nos dados porque as LPs de Ads os compartilham.
+export const FAQ_INVESTIMENTO_ANTIGA = "O investimento é por projeto ou por hora?";
+export function faqInvestimento(o) {
+  const semCert = o.certificacao === false;
+  return {
+    q: "O investimento é mensal ou por hora?",
+    a: `O investimento é mensal, a partir de R$ ${o.mes}/mês ${semCert ? "durante o processo" : "durante a implantação"}, conforme porte e escopo, sem limite de horas e sem cobrança por hora extra.${semCert ? "" : " Certificadora cobrada à parte."}`,
+  };
+}
+
 // Perguntas literais para o FAQ (e para o schema FAQPage).
 export function faqOferta(o) {
   const itens = [
@@ -82,6 +93,7 @@ export function faqOferta(o) {
       q: `Quanto custa a consultoria ${o.nome} no total?`,
       a: `O investimento é mensal, a partir de R$ ${o.mes}/mês ${o.certificacao === false ? "durante o processo" : "durante a implantação"}. O total depende do porte, do escopo e do tempo que a sua empresa leva para ${o.certificacao === false ? "concluir o processo" : "certificar"}. Por isso ele é fechado em proposta, antes da assinatura, sem surpresa depois.${o.certificacao === false ? "" : " A certificadora é contratada à parte."}`,
     },
+    faqInvestimento(o),
     {
       q: `Quanto tempo leva ${o.certificacao === false ? "o processo do " + o.nome : "a certificação " + o.nome}?`,
       a: `O prazo típico, ${etapaDe(o)}, é de ${o.prazo}. ${o.ressalva || RESSALVA_PRAZO}`,

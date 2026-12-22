@@ -1,0 +1,50 @@
+---
+// Direção técnica (Daniela): aparece em todas as páginas de norma.
+// Com `sozinha`, traz a própria seção e o título; sem ela, vem logo abaixo da consultora da norma.
+import { direcaoTecnica as p } from "../data/consultoras.js";
+const { sozinha = false } = Astro.props;
+---
+
+{sozinha ? (
+  <section class="section" id="direcao-tecnica">
+    <div class="container lg">
+      <div class="section-header"><span class="tag-pill">Quem supervisiona o seu projeto</span><h2>Direção técnica da <em class="accent">Templum</em></h2></div>
+      <aside class="dt dt--sozinha">
+        <img src={p.foto} alt={`${p.nome}, diretora técnica da Templum`} width="260" height="310" loading="lazy" decoding="async" />
+        <div>
+          <h3>{p.nome}</h3>
+          <span class="dt-cargo">{p.cargo}</span>
+          <p>{p.frase}</p>
+          <a class="dt-in" href={p.linkedin} target="_blank" rel="noopener" aria-label={`LinkedIn de ${p.nome}`}><iconify-icon icon="mdi:linkedin"></iconify-icon> LinkedIn</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+) : (
+  <aside class="dt">
+    <img src={p.foto} alt={`${p.nome}, diretora técnica da Templum`} width="260" height="310" loading="lazy" decoding="async" />
+    <div>
+      <h3>{p.nome}</h3>
+      <span class="dt-cargo">{p.cargo}</span>
+      <p>{p.frase}</p>
+      <a class="dt-in" href={p.linkedin} target="_blank" rel="noopener" aria-label={`LinkedIn de ${p.nome}`}><iconify-icon icon="mdi:linkedin"></iconify-icon> LinkedIn</a>
+    </div>
+  </aside>
+)}
+
+<style>
+  .dt { max-width: 880px; margin: 18px auto 0; display: grid; grid-template-columns: 104px 1fr; gap: 24px; align-items: center; padding: 20px 24px; background: color-mix(in srgb, var(--accent, var(--orange)) 7%, var(--surface)); border-radius: var(--r-20); }
+  .section .accent { color: var(--accent, var(--orange)); }
+  .section .tag-pill { color: var(--accent, var(--orange-ink)); border-color: var(--accent, var(--orange-ink)); background: color-mix(in srgb, var(--accent, var(--orange)) 12%, transparent); }
+  .dt--sozinha { max-width: 720px; margin-top: 0; }
+  .dt img { display: block; width: 104px; height: 124px; object-fit: cover; object-position: top; border-radius: var(--r-12); }
+  .dt h3 { font-size: 18px; font-weight: 800; }
+  .dt-cargo { display: block; margin-top: 4px; font-size: 14.5px; font-weight: 700; color: var(--accent, var(--orange)); }
+  .dt p { margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--text-mid); }
+  .dt-in { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; min-height: 28px; font-size: 14.5px; font-weight: 700; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  .dt-in iconify-icon { font-size: 19px; color: var(--accent, var(--orange)); }
+  @media (max-width: 760px) {
+    .dt { grid-template-columns: 84px 1fr; gap: 16px; padding: 18px; align-items: start; }
+    .dt img { width: 84px; height: 104px; }
+  }
+</style>

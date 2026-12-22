@@ -2,7 +2,9 @@
 import Base from "../../layouts/Base.astro";
 import ClientLogos from "../../components/ClientLogos.astro";
 import LeadForm from "../../components/LeadForm.astro";
+import DirecaoTecnica from "../../components/DirecaoTecnica.astro";
 import { ofertaDe, fraseModelo, faqOferta } from "../../data/oferta.js";
+import { direcaoTecnica, personSchema } from "../../data/consultoras.js";
 
 const oferta = ofertaDe("geric");
 const SITE = (Astro.site?.href || "https://templum.com.br/").replace(/\/$/, "");
@@ -11,6 +13,7 @@ const pageSchemas = [
   { "@context": "https://schema.org", "@type": "Service", name: "Consultoria GERIC Caixa", serviceType: "Preparação de construtoras para a análise de risco de crédito (GERIC) da Caixa", provider: { "@id": `${SITE}/#organization` }, areaServed: { "@type": "Country", name: "Brasil" }, url: `${SITE}/consultoria/geric`,
     offers: { "@type": "Offer", url: `${SITE}/consultoria/geric`, description: fraseModelo(oferta), priceSpecification: { "@type": "UnitPriceSpecification", minPrice: oferta.valor, priceCurrency: "BRL", unitText: "mês", referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" } } } },
   { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqGeric.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+  personSchema(direcaoTecnica, SITE),
 ];
 
 const motivos = [
@@ -145,6 +148,8 @@ const requisitos = [
       </div>
     </div>
   </section>
+
+  <DirecaoTecnica sozinha />
 
   <!-- REQUISITOS -->
   <section class="section section--navy">
