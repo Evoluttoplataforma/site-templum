@@ -13,6 +13,9 @@ const {
   description = "Há +30 anos a Templum organiza a gestão da sua empresa do diagnóstico à auditoria, com método próprio e garantia de 200%: certificação ou o dobro do dinheiro de volta.",
   ogImage = "/assets/og/templum-og.jpg",
   noHeaderFooter = false,
+  // Condição da garantia. Quando a página informa, a faixa do topo (sem espaço para a condição)
+  // some, o rodapé mostra a condição e slogan/alt sociais saem sem a promessa solta.
+  garantiaCondicao = "",
   noBanner = false,   // esconde a faixa da garantia de 200% no topo
   hideWpp = false,
   noindex = false,
@@ -46,7 +49,7 @@ const orgSchema = {
   logo: { "@type": "ImageObject", url: `${SITE}/assets/logo/templum.png` },
   image: `${SITE}/assets/og/templum-og.jpg`,
   description: orgDescription,
-  slogan: "Certificação ISO com garantia de 200%",
+  ...(garantiaCondicao ? {} : { slogan: "Certificação ISO com garantia de 200%" }),
   foundingDate: "1994",
   taxID: "00.198.308/0001-93",
   telephone: "+55-19-99352-1270",
@@ -170,7 +173,7 @@ const allSchemas = [orgSchema, websiteSchema, ...schemas];
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Templum Consultoria — Certificação ISO com garantia de 200%" />
+    <meta property="og:image:alt" content={garantiaCondicao ? "Templum Consultoria" : "Templum Consultoria — Certificação ISO com garantia de 200%"} />
     <meta property="og:locale" content="pt_BR" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -197,11 +200,11 @@ const allSchemas = [orgSchema, websiteSchema, ...schemas];
     <TrackingKit />
   </head>
   <body>
-    {!noHeaderFooter && <Header banner={!noBanner} formCta={formCta} formCtaMobile={formCtaMobile} />}
+    {!noHeaderFooter && <Header banner={!noBanner && !garantiaCondicao} formCta={formCta} formCtaMobile={formCtaMobile} />}
     <main>
       <slot />
     </main>
-    {!noHeaderFooter && <Footer />}
+    {!noHeaderFooter && <Footer garantiaCondicao={garantiaCondicao} />}
     {!noHeaderFooter && !hideWpp && (
       <a class="whatsapp-float" href="https://wa.me/551940402157?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20Templum." target="_blank" rel="noopener" aria-label="Falar no WhatsApp" data-wpp-ref="1" data-wpp-linha="Olá! Vim pelo site da Templum.">
         <iconify-icon icon="ic:baseline-whatsapp"></iconify-icon>

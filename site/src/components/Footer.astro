@@ -51,6 +51,7 @@ const cols = [
           garantia de 200%. Há mais de 30 anos organizando a gestão de empresas
           do diagnóstico à auditoria.
         </p>
+        {Astro.props.garantiaCondicao && <p>{Astro.props.garantiaCondicao}</p>}
         <ul class="footer-contact">
           <li>
             <iconify-icon icon="ic:baseline-whatsapp"></iconify-icon>

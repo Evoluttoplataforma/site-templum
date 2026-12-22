@@ -1,5 +1,12 @@
 import { baseConsultoria } from "./_base.js";
 
+// Redações exatas aprovadas pela Raquel em 22/12/2026. Valem só para a página canônica
+// /consultoria/iso-42001/ (bloco `canonica`, lido por [slug].astro). A LP de Ads não usa.
+const GARANTIA_42001 =
+  "Se a empresa concluir todas as etapas da consultoria e ainda assim não obtiver a certificação, a Templum devolve 200% do valor investido na consultoria, nas condições do contrato.";
+const PRECO_42001 =
+  "Na Templum, a consultoria para implantação da ISO 42001 parte de R$ 3.200/mês. O valor final depende do escopo, do número de sistemas de IA e da maturidade da empresa. O custo do organismo certificador é contratado à parte.";
+
 export default {
   ...baseConsultoria,
   slug: "iso-42001",
@@ -33,6 +40,32 @@ export default {
       { q: "O investimento é por projeto ou por hora?", a: "Por projeto, sem limite de horas. Você sabe o valor do início ao fim e não paga a mais por dúvidas ou reuniões extras." },
       { q: "A plataforma substitui reuniões presenciais?", a: "Sim. A consultoria é 100% online: pela plataforma Templum OS você acompanha tarefas, documentos e checkpoints, com o consultor disponível em tempo real no horário comercial." },
     ],
+  },
+  canonica: {
+    title: "Consultoria ISO 42001 com a Templum | Gestão de IA",
+    metaDesc: "Consultoria ISO 42001 da Templum: implantação do sistema de gestão de inteligência artificial, 100% online, a partir de R$ 3.200/mês. Peça uma proposta.",
+    ogImage: "/assets/og/consultoria-iso-42001.jpg",
+    heroSub: "A Templum conduz e orienta a implantação do sistema de gestão de inteligência artificial na sua empresa.",
+    garantia: GARANTIA_42001,
+    preco: PRECO_42001,
+    precoCurto: "A partir de R$ 3.200/mês",
+    chips: ["30 anos de experiência", "Atendimento 100% online", "Resultados comprovados"],
+    incluso: [
+      "Consultor dedicado",
+      "Plataforma Templum OS para organizar toda a gestão",
+      "Todos os documentos elaborados por nós",
+      "Suporte diário com especialistas em horário comercial",
+      "Selo “Estamos Implementando” para exibir ao mercado",
+      `Garantia de 200% em contrato. ${GARANTIA_42001}`,
+    ],
+    logosTitulo: "Empresas que certificaram com a Templum",
+    orgDescription: "Consultoria de certificações ISO com método próprio: há mais de 30 anos organiza a gestão de empresas do diagnóstico à auditoria, com atendimento 100% online em todo o Brasil.",
+    // Respostas que substituem as do FAQ compartilhado, pela pergunta original.
+    faqTroca: {
+      "A certificação é mesmo garantida por contrato?": { q: "Como funciona a garantia de 200%?", a: `${GARANTIA_42001} O certificado é emitido por um organismo certificador independente.` },
+      "E se eu não passar na auditoria?": { q: "E se eu não passar na auditoria?", a: `Acompanhamos a auditoria do início ao fim e orientamos o tratamento das não conformidades. ${GARANTIA_42001}` },
+      "O investimento é por projeto ou por hora?": { q: "O investimento é por projeto ou por hora?", a: "O investimento é mensal, a partir de R$ 3.200/mês. O valor final depende do escopo, do número de sistemas de IA e da maturidade da empresa." },
+    },
   },
   motivos: [
     { t: "A exigência já chegou aos contratos", d: "Cliente grande, banco e órgão público começaram a perguntar como você governa a IA que roda sobre o dado deles. Sem uma resposta auditável, a due diligence trava a venda. O concorrente que tem o certificado passa na frente." },
