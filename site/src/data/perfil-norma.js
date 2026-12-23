@@ -19,6 +19,7 @@ export const PERFIL = {
   },
   sassmaq: {
     artigo: "o",
+    segmento: { q: "Sua empresa é uma transportadora?", href: "/consultoria/sassmaq-transportadoras/", t: "consultoria SASSMAQ para transportadoras" },
     sim: "Transportadoras e operadores logísticos que movimentam produtos químicos.",
     nao: "Se a empresa não transporta produtos químicos, veja a",
     link: { href: "/consultoria/iso-9001/", t: "consultoria ISO 9001" },

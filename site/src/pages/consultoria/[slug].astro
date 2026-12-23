@@ -130,7 +130,7 @@ if (faqItems.length) {
           <p class="cs-resumo-frase">{cn.preco || fraseModelo(oferta)}</p>
           <div class={`cs-resumo-grid ${cn.preco ? "cs-resumo-grid--3" : ""}`.trim()}>
             <div class="cs-resumo-item"><span>Investimento</span><strong>A partir de R$ {oferta.mes}/mês</strong><small>{cn.preco ? "Conforme escopo, sistemas de IA e maturidade" : `≈ R$ ${oferta.dia}/dia, conforme porte e escopo`}</small></div>
-            {!cn.preco && <div class="cs-resumo-item"><span>Prazo típico</span><strong>{oferta.prazo}</strong><small>{oferta.ressalva || RESSALVA_PRAZO}</small></div>}
+            {!cn.preco && <div class="cs-resumo-item"><span>Prazo típico</span><strong>{oferta.prazo}</strong><small>{oferta.ressalva || RESSALVA_PRAZO}</small>{cn.prazoNota && <small>{cn.prazoNota}</small>}</div>}
             <div class="cs-resumo-item"><span>Certificadora</span><strong>Cobrada à parte</strong><small>Contratada diretamente pela sua empresa</small></div>
             <div class="cs-resumo-item"><span>Garantia</span><strong>200% em contrato</strong><small>{cn.garantia || GARANTIA}</small></div>
           </div>
@@ -168,6 +168,18 @@ if (faqItems.length) {
               {d.rotina.linhas.map((l) => <tr><th scope="row"><span>{l.r}</span>{l.t}</th><td data-l={rotinaCols[1]}>{l.pede}</td><td data-l={rotinaCols[2]}>{l.ex}</td></tr>)}
             </tbody>
           </table>
+        </div>
+      </section>
+    )}
+
+    {/* SEGMENTO: entregáveis (escuro) */}
+    {d.entregaveis && (
+      <section class="section section--navy" id="entregaveis">
+        <div class="container xl">
+          <div class="section-header"><span class="tag-pill tag-pill--glow">Entregáveis</span><h2>{d.entregaveis.titulo[0]}<em class="accent">{d.entregaveis.titulo[1]}</em></h2><p>{d.entregaveis.sub}</p></div>
+          <div class="cs-casos">
+            {d.entregaveis.itens.map((x) => <article class="cs-caso"><h3>{x.t}</h3><p>{x.d}</p></article>)}
+          </div>
         </div>
       </section>
     )}

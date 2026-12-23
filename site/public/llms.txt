@@ -43,6 +43,7 @@ Sempre valor mensal "a partir de", conforme porte e escopo da empresa. Não há 
 - [ESG — Ambiental, Social e Governança](https://templum.com.br/consultoria/esg/)
 - [SGI — Sistema de Gestão Integrado](https://templum.com.br/consultoria/sgi/)
 - [SASSMAQ — Segurança no Transporte de Produtos Químicos](https://templum.com.br/consultoria/sassmaq/)
+- [SASSMAQ para transportadoras](https://templum.com.br/consultoria/sassmaq-transportadoras/): transporte rodoviário de produtos químicos, com transição para a 4ª edição até 11/03/2027
 - [GERIC — Crédito Caixa para construtoras](https://templum.com.br/consultoria/geric/)
 - [LGPD — Proteção de Dados](https://templum.com.br/consultoria/lgpd/)
 
