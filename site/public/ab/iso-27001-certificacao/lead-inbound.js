@@ -317,3 +317,32 @@
     bindUi();
   }
 })();
+
+/* "+150" vira "+200 avaliações" só depois que o React da Framer assume a página.
+   NÃO trocar o número direto no index.html: o texto diferente do script externo faz a Framer
+   redesenhar a página e os botões [data-abre-form] deixam de abrir o formulário. */
+(function () {
+  var timer = 0, voltas = 0;
+  function assumido(el) {
+    for (var k in el) if (k.indexOf("__reactFiber$") === 0) return true;
+    return false;
+  }
+  function trocar() {
+    timer = 0;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, feitas = 0;
+    while ((n = w.nextNode())) {
+      if (n.nodeValue.indexOf("+150 avalia") > -1 && assumido(n.parentNode)) {
+        n.nodeValue = n.nodeValue.replace("+150 avalia", "+200 avalia");
+        feitas++;
+      }
+    }
+    return feitas;
+  }
+  function agendar() { if (!timer) timer = setTimeout(trocar, 150); }
+  var espera = setInterval(function () {
+    if (document.body && trocar()) {
+      clearInterval(espera);
+      new MutationObserver(agendar).observe(document.body, { childList: true, subtree: true });
+    } else if (++voltas > 240) clearInterval(espera);
+  }, 500);
+})();

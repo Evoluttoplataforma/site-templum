@@ -44,7 +44,7 @@ const heroGarantia = cn.garantia || d.hero.garantia || d.garantiaPadrao;
 // Textos só das páginas canônicas (os dados são compartilhados com as LPs de Ads, que mudam uma por vez).
 const heroSub = cn.heroSub || (d.hero.sub === "Certificamos sua empresa com garantia em contrato." ? "A Templum conduz a implementação, com garantia de 200% em contrato." : d.hero.sub);
 const porques = (d.porques || []).map((p) => (p.t === "Garantia real" ? { ...p, d: cn.garantia || "Se a sua empresa passar por todos os processos e ainda assim não certificar, devolvemos o dobro do investimento." } : p));
-const stats = (d.stats || []).map((s) => ({ ...s, label: s.label.replace("+150 avaliações", "+200 avaliações") }));
+const stats = d.stats || [];
 const heroChips = cn.chips || d.hero.chips || d.chipsPadrao || [];
 const passos = cn.garantia ? d.passos.map((p) => (p.t === "Garantia em contrato" ? { ...p, d: cn.garantia } : p)) : d.passos;
 const incluso = cn.incluso || d.incluso || [];

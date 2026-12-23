@@ -77,8 +77,8 @@ export default {
     },
   ],
   googleRating: "4.9/5.0 de satisfação",
-  googleSub: "Baseado em +150 avaliações verificadas",
-  googleLead: "+150 avaliações 5 estrelas no Google de empresas satisfeitas",
+  googleSub: "Baseado em +200 avaliações verificadas",
+  googleLead: "+200 avaliações 5 estrelas no Google de empresas satisfeitas",
   garantiaEyebrow: "Garantia Templum",
   garantiaTitle: "Certificação ou o DOBRO do dinheiro de volta",
   garantiaBody:
