@@ -56,8 +56,9 @@ const SITE = (Astro.site?.href || "https://templum.com.br/").replace(/\/$/, "");
 const oferta = ofertaDe(base);
 const ofertaFaq = oferta && d.publico ? { ...oferta, nome: nomeServico } : oferta;
 const equipe = consultorasDe(slug);
-const caso = CASES[slug];
+const caso = CASES[base];
 const perfil = d.perfil || PERFIL[slug];
+const rotinaCols = d.rotina?.cols || ["Requisito", "O que a norma pede", "Exemplo na sua empresa"];
 // Com preço e prazo oficiais, a pergunta antiga de prazo ("depende") sai da página canônica; nas LPs ela continua.
 const faqItems = cn.preco ? [{ q: `Quanto custa a consultoria ${norma.nome}?`, a: cn.preco }, ...d.detalhes.faq.map((f) => (oferta && f.q === FAQ_INVESTIMENTO_ANTIGA ? faqInvestimento(oferta) : cn.faqTroca[f.q] || f))] : [...(oferta ? faqOferta(ofertaFaq) : []), ...((d.detalhes && d.detalhes.faq) || []).filter((f) => !(oferta && (f.q === "Quanto tempo leva para conseguir a certificação?" || f.q === FAQ_INVESTIMENTO_ANTIGA)))];
 const pageSchemas = [
@@ -116,7 +117,7 @@ if (faqItems.length) {
           <a href="#metodo" class="cs-ver-metodo" data-cta="cta_ver_metodo">Ver o método</a>
         </div>
         <div class="cs-hero-form" id="form">
-          <LeadForm norma={norma.nome} titulo={`Fale agora com um especialista ${norma.nome}`} sub="Preencha o formulário e um especialista entrará em contato." cta="Solicite uma proposta" colapsavel={base === "iso-9001"} obrigado={OBRIGADO_SEARCH[slug] || ""} />
+          <LeadForm norma={norma.nome} titulo={`Fale agora com um especialista ${norma.nome}`} sub="Preencha o formulário e um especialista entrará em contato." cta="Solicite uma proposta" colapsavel={base === "iso-9001"} obrigado={OBRIGADO_SEARCH[base] || ""} />
         </div>
       </div>
     </section>
@@ -162,9 +163,9 @@ if (faqItems.length) {
         <div class="container lg">
           <div class="section-header"><span class="tag-pill">Na prática</span><h2>{d.rotina.titulo[0]}<em class="accent">{d.rotina.titulo[1]}</em></h2><p>{d.rotina.sub}</p></div>
           <table class="cs-tab">
-            <thead><tr><th scope="col">Requisito</th><th scope="col">O que a norma pede</th><th scope="col">Exemplo na sua empresa</th></tr></thead>
+            <thead><tr>{rotinaCols.map((x) => <th scope="col">{x}</th>)}</tr></thead>
             <tbody>
-              {d.rotina.linhas.map((l) => <tr><th scope="row"><span>{l.r}</span>{l.t}</th><td data-l="O que a norma pede">{l.pede}</td><td data-l="Exemplo na sua empresa">{l.ex}</td></tr>)}
+              {d.rotina.linhas.map((l) => <tr><th scope="row"><span>{l.r}</span>{l.t}</th><td data-l={rotinaCols[1]}>{l.pede}</td><td data-l={rotinaCols[2]}>{l.ex}</td></tr>)}
             </tbody>
           </table>
         </div>
@@ -222,7 +223,7 @@ if (faqItems.length) {
     {d.compara && (
       <section class="section cs-seg" id="comparacao">
         <div class="container lg">
-          <div class="section-header"><span class="tag-pill">Qual norma escolher</span><h2>{d.compara.titulo[0]}<em class="accent">{d.compara.titulo[1]}</em></h2><p>{d.compara.sub}</p></div>
+          <div class="section-header"><span class="tag-pill">{d.compara.tag || "Qual norma escolher"}</span><h2>{d.compara.titulo[0]}<em class="accent">{d.compara.titulo[1]}</em></h2><p>{d.compara.sub}</p></div>
           <table class="cs-tab">
             <thead><tr><th scope="col"><span class="cs-sr">Critério</span></th>{d.compara.cols.map((x) => <th scope="col">{x}</th>)}</tr></thead>
             <tbody>
@@ -377,7 +378,7 @@ if (faqItems.length) {
             <li class="check-item"><span class="check-circle"><iconify-icon icon="solar:check-read-linear"></iconify-icon></span> Atendimento 100% online</li>
           </ul>
         </div>
-        <LeadForm norma={norma.nome} titulo={`Fale agora com um especialista ${norma.nome}`} sub="Preencha o formulário e um especialista entrará em contato." cta="Solicite uma proposta" colapsavel={base === "iso-9001"} obrigado={OBRIGADO_SEARCH[slug] || ""} />
+        <LeadForm norma={norma.nome} titulo={`Fale agora com um especialista ${norma.nome}`} sub="Preencha o formulário e um especialista entrará em contato." cta="Solicite uma proposta" colapsavel={base === "iso-9001"} obrigado={OBRIGADO_SEARCH[base] || ""} />
       </div>
     </section>
 

@@ -4,6 +4,7 @@ export const PERFIL = {
     sim: "Empresas que tratam dados de clientes e precisam comprovar segurança da informação em contratos.",
     nao: "Se a necessidade é só adequar a empresa à LGPD, veja a",
     link: { href: "/consultoria/lgpd/", t: "consultoria LGPD" },
+    segmento: { q: "Sua empresa vende software em nuvem?", href: "/consultoria/iso-27001-saas/", t: "consultoria ISO 27001 para empresas SaaS" },
   },
   "iso-9001": {
     sim: "Empresas que precisam organizar processos, atender a exigência de um cliente ou participar de licitações.",
